@@ -1,0 +1,79 @@
+# The Living Book
+
+3 December 2026 · [PR #1](https://github.com/JEDIx420/colorways/pull/1) · [App commit](https://github.com/JEDIx420/colorways/commit/17f57b61628f02ce97d76011ee54176a75e3e41f) · [PR checks](https://github.com/JEDIx420/colorways/pull/1/checks)
+
+The default spread opens at 176. All 348 combinations are available. The app runs locally beneath `/colorways/` and requires no API keys, backend, accounts or remote font service. GitHub Pages was disabled during review. No release was published.
+
+## See and run it
+
+![The initial spread, combination 176](screens/desktop.png)
+
+[Phone](screens/phone.png) · [Tablet](screens/tablet.png) · [Night quartet](screens/quartet.png) · [Index](screens/index.png) · [Look closer](screens/specimen.png) · [Selected colour](screens/colour.png) · [Hover, inspection and page turns on video](screens/reading.mp4)
+
+Use Node 22.23.1 in a checkout of `feat/living-book`.
+
+```sh
+npm ci
+npm run build
+npm run preview -- --host 127.0.0.1
+```
+
+Open [the book](http://127.0.0.1:4173/colorways/) or [the Black specimen](http://127.0.0.1:4173/colorways/?palette=344&view=detail&color=159). For development use `npm run dev`. See the [README](../README.md) for browser installation and publication steps.
+
+## Design and behaviour
+
+- The approved four studies are among 16 original field notes, grouped as Soft light, Bold contrasts and After dark. The other 332 entries identify a member, its frequency and its companions. Six geometric templates use only the members as fills. The titles, proportions and groupings are Colorways interpretations.
+- The spread becomes a single page on narrow screens. Page arrows stay within reach in portrait layouts and return to normal flow on short screens. The ribbon bookmarks the page. The desk follows the system appearance until changed. About offers a return to System.
+- Search trims whitespace and matches case-insensitive substrings of source or display names. Exact six-digit HEX takes precedence over number search. Both accept a leading #. Number matching is exact and accepts padding. Size, editorial group, membership and saved filters intersect in ascending combination order. The index starts with 24 results. Choosing a result applies the collection to page turns. Reset restores the full book.
+- Today counts local calendar days since 1 January 1970 modulo 348, starting with combination 1. It uses local year, month and day, avoiding daylight-saving shifts. Share links identify a palette independently of the reader’s filters. Filters live in navigation state. Browser storage holds versioned bookmarks and appearance.
+- Swatches open the shared specimen with the exact ink selected. Users can copy HEX, RGB, a stable link or CSS, download JSON or SVG, and browse every combination containing that colour. Clipboard failure exposes selectable text. Failed storage writes show a warning and retain changes in memory.
+- A direct invalid ID falls back to 176. A colour outside the palette opens the composition. A directly linked dialog can close without leaving the site. Native dialogs, immediate state changes, CSS page motion and optional Web Animations keep functionality independent of transition support. Swipe, native sharing and PNG export were optional and omitted. The site has one social preview.
+
+## Provenance and tooling
+
+The [archival inputs](../references/data/README.md) remain byte-identical. Display aliases for Calamine BLue, Pomegranite Purple and Sulpher Yellow leave the original names searchable and in exports. The Dull Violet Black CMYK magenta anomaly remains preserved. Only the provided digital HEX/RGB values are used.
+
+Historical notes link to Seigensha’s [Volume I](https://en.seigensha.com/books/978-4-86152-247-5/) and [Volume II](https://en.seigensha.com/books/978-4-86152-772-2/). Credits follow the [digital collection](https://github.com/mattdesl/dictionary-of-colour-combinations). The upstream MIT notice ships in the build and palette exports.
+
+- Git 2.50.1, Python 3.14.6, npm 10.9.8 and [Node LTS](https://nodejs.org/en/about/previous-releases) 22.23.1. React 19.3.1, TypeScript 7.0.2, Vite 8.4.1 and React plugin 6.3.1. No UI or animation library. Latin variable Newsreader upright and italic and Inter upright came from Fontsource 5.3.0. The SIL OFL 1.1 notices ship [beside the fonts](../public/fonts/).
+- On 3 December 2026, consulted [Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance) and its [maintained source](https://github.com/GoogleChrome/modern-web-guidance). CLI 1.0.3 requires Node 22+. Focused searches for layout, dialog motion, same-document transitions, colour accessibility and performance returned the retrieved guides `responsive-design`, `dialog`, `animate-to-from-top-layer`, `same-document-transitions`, `color`, `accessibility` and `performance`. Applied container queries, intrinsic aspect ratios, fluid type, native modal focus, discrete top-layer transitions, reduced motion, forced colours and a single font preload. Direct updates avoid a document snapshot dependency. No global agent configuration was installed.
+- [Vite project-site deployment](https://vite.dev/guide/static-deploy.html#github-pages) and [GitHub Pages workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) informed the separate workflows. PR checks have read-only permissions. Publishing requires explicit dispatch on main and Pages activation. Action versions are pinned to release SHAs.
+
+## Acceptance results
+
+| Check | Observed result |
+| --- | --- |
+| `npm run check:data` | Python validator passed source and licence hashes, names, IDs, HEX/RGB, memberships and normalized order. 159 colours, 120 pairs, 120 trios and 108 quartets. |
+| `npm run typecheck`, `npm run build`, `npm ci` | Passed strict checking and production compilation. Also installed, validated, tested and built in a separate clean clone. |
+| `npm test` | 9 Vitest 5.1.2 tests passed. All joins and exports, aliases, filter intersections, local midnight across time zones and daylight saving, invalid links, corrupt and blocked storage. |
+| `npm run test:e2e` | 22 checks passed using Playwright 1.65.2. Chromium rasterized all 348 SVG compositions and verified source-colour presence, swatch fill, name and code for each. No unexpected console errors in the tested flows. |
+| Browser flows | Chromium 159.0.8154.6, Firefox 159.0 and WebKit 27.2. Keyboard, first tap, rapid turns, history, reload, single and empty results, resizing, bookmarking, downloads, clipboard denial, missing View Transitions and changing motion preference passed. |
+| Native browsers | Chrome 158.0.8127.91 and Safari 26.5.2 on macOS 26.5.2. Safari exercised 176 to 177, 344 to Black, its 23 related combinations and Escape. Chrome opened all SVG sheets with no measured name overflow. JavaScript-disabled Chrome showed both source links. |
+| Responsive review | Inspected 6, 55, 99, 176, 227, 298, 344 and 348 across 320×568, 320×640, 360×800, 390×844, 430×932, 768×1024, 820×1180, 844×390, 1024×768, 1280×720, 1280×800, 1440×900, 1920×1080 and 2560×1440. No horizontal overflow. Vertical scrolling remains available. |
+| Touch | WebKit iPhone 13 and iPad 7, Chromium Pixel 7 emulation. Tapped art, changed colour, followed membership, chose a result, turned a page, bookmarked, changed appearance and reloaded. |
+| Accessibility | Axe Playwright 4.14.1 reported zero WCAG A/AA violations in the sampled bookmarked spread, selected colour after copy, related index and About on all three engines. Chrome light and dark forced-colours emulation retained selection, swatches and keyboard operation. |
+| Reflow and focus | Native Chrome 400% zoom reduced 1280×833 to 320×208 CSS px. Inspection, copy focus, Escape, turning and search remained usable. A 260-case geometry sweep covered 100–200% text. Independent Chromium and WebKit review checked 480 Tab/Shift+Tab steps in the index. Further checks of the fixed page controls on all three engines found no fully obscured focused button at 320, 390 or 768 px. |
+| Speech and reading order | [Guidepup Virtual Screen Reader](https://github.com/guidepup/virtual-screen-reader) 0.33.0 in Chrome read swatch labels, one polite announcement for 177, the dialog and Close, return to the invoking swatch, the Hermosa result count and bookmark feedback. Also inspected Safari’s native accessibility tree. |
+| Contrast and motion | Ink, muted text and red on paper measured 13.24, 6.11 and 5.42 to 1. On the desk the lowest of the three was 4.63 to 1, on the night desk 7.85 to 1. Labels stay outside palette fills. Fine-pointer art lift measured 3px, shape shifts 5–7px and swatch lift 2px. Exit and live reduced motion reset the transforms. |
+| Workflow validation | Both workflows passed actionlint 1.7.12. The [implementation run](https://github.com/JEDIx420/colorways/actions/runs/47157201735) passed on Ubuntu 24.04. [GitHub checks](https://github.com/JEDIx420/colorways/pull/1/checks) report the current hosted result. |
+
+Review caught a minified CSS duration being parsed as milliseconds, ambiguous spoken labels, an invisible focus ring on selected controls, offscreen focus and loss of a search on Back/Forward. The implementation corrects these issues. The page arrows remain stable across all 348 combinations at 1440×900 and 1280×720.
+
+## Lab performance
+
+With the production preview running, use `node scripts/performance.mjs --trace`. This writes a DevTools recording to `test-results/performance.json`. Measurements below are from one cold navigation on Apple M4 macOS, Chromium 159 at 1280×800, cache disabled, unthrottled loopback, 4× CPU slowdown.
+
+| Metric | Measured | Brief target |
+| --- | ---: | ---: |
+| Initial JS including data, gzip | 95.39 kB | <180 kB |
+| Initial CSS, gzip | 5.90 kB | <40 kB |
+| Local WOFF2 assets | 170,860 bytes | Included in transfer |
+| First view including response headers | 275,005 bytes | <500 kB |
+| LCP | 176 ms | ≤2.5 s field target |
+| CLS through opening the index | 0.00593 | ≤0.1 field target |
+
+The largest Event Timing samples for Next, Next, Previous and Index were 48, 16, 24 and 32 ms, rounded to 8 ms at a 16 ms reporting threshold. No long tasks were observed. All initial requests returned 200 beneath the project prefix. The 36,615-byte social card is outside the initial page transfer. These local diagnostics cannot establish field LCP, CLS or INP.
+
+## Remaining verification
+
+Physical iPhone, iPad and Android interaction, mobile keyboards and native VoiceOver/NVDA speech were unavailable for this review. On hardware, repeat the quartet flow, rotate with the index keyboard open, pinch to zoom and verify announced counts, palette changes and focus return. At extreme zoom, an auto-scrolled focus outline may touch the viewport edge. The checks are targeted evidence and do not certify WCAG conformance. After any future publication, verify asset paths, a deep-link reload and the share preview on the actual host.
