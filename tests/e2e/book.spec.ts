@@ -207,7 +207,9 @@ test('the opening page fits common laptop, desktop, and phone viewports', async 
   for (const [width, height] of [
     [1440, 900],
     [1280, 720],
+    [768, 1024],
     [390, 844],
+    [360, 800],
   ]) {
     await page.setViewportSize({ width, height })
     await page.goto('./')

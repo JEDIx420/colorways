@@ -5,8 +5,10 @@
   border-radius: inherit;
   z-index: 3;
 }
-.opening + header .ribbon {
-  top: 0;
+@container (min-width:49.01rem) {
+  .opening + header .ribbon {
+    top: 0;
+  }
 }
 .opening-page {
   height: 100%;

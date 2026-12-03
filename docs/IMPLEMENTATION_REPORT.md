@@ -11,8 +11,9 @@ The fan now opens across the cover, followed by the requested palette or sheet. 
 A single flag in session storage remembers the opening from the moment it starts. No new tracking or third-party requests are involved. If the browser denies access to storage, navigation timing helps avoid replay on reload or Back. A fresh navigation in that tab can play it again.
 
 - Data validation, strict type checking, the production build, 12 unit tests and 58 Playwright checks passed. Chromium, Firefox and WebKit covered auto-opening, tab isolation, skipped and repeated visits, linked specimens, touch, keyboard, blocked storage, simulated background visibility and reduced motion.
+- The first hosted run caught 20 pixels of overflow at 1280×720 after a concurrent update added the creator support link. Integrated the latest compact header from main, preserved the link and allowed it to wrap when space runs out. The viewport test also checks 360×800 and 768×1024.
 - Axe reported no WCAG A/AA violations on the visible cover in the three engines. Reviewed Chrome screenshots at 320×568, 390×844, 844×390 and 1440×900 and WebKit at 768×1024. Phone and tablet checks used emulation. Physical devices and screen-reader speech remain untested.
-- A local Chrome trace at 4× CPU slowdown measured a first-view LCP of 360 ms and CLS of 0.00387. The cover continues after that first paint. Production JS is 101.94 kB gzip and CSS is 7.96 kB gzip. Field performance is unmeasured.
+- A local Chrome trace at 4× CPU slowdown measured a first-view LCP of 344 ms and CLS of 0. The cover continues after that first paint. Production JS is 102.04 kB gzip and CSS is 8.12 kB gzip. Field performance is unmeasured.
 
 ## Motion library and palette index · 3 December 2026
 
