@@ -2,6 +2,25 @@
 
 [Open the Living Book](https://jedix420.github.io/colorways/) · [Remix of 344](https://jedix420.github.io/colorways/?palette=344&art=5) · [Black specimen](https://jedix420.github.io/colorways/?palette=344&view=detail&color=159) · [Publishing history](https://github.com/JEDIx420/colorways/actions/workflows/pages.yml)
 
+## Motion library and palette index · 3 December 2026
+
+[App commit](https://github.com/JEDIx420/colorways/commit/ab63f45c498991b3b0efd2bd256edbdb6eedf384) · [Live motion picker](https://jedix420.github.io/colorways/?palette=179&view=motions) · [Index](https://jedix420.github.io/colorways/?view=index) · [Local setup](../README.md)
+
+![Palette index with illustrated collection tabs](screens/studies/index.png)
+
+[Motion gallery](screens/studies/motions.png) · [Tablet swatches](screens/studies/swatches.png) · [Phone](screens/studies/phone.png) · [Phone index](screens/studies/phone-index.png) · [Recording](screens/studies/motions.mp4)
+
+Each palette offers 24 kinetic SVG studies. Motions lets you pick or replay one. Remix visits them all, alternating contour drawings with organic, modular and optical forms. Turns and index thumbnails use a fixed rotation through the library. Legacy links without a study or with offsets 0–5 still select the original six designs. New links can use values up to 23. The book, gallery and index show the same study for the active page.
+
+The index keeps its filters and Art or Swatches setting as you browse. Swatches shows equal-width bands in source order. Hover or keyboard focus previews the motion on a thumbnail. Tap opens the study directly. The Modern Web Guidance CLI search on interactive graphics led to the `motion` and `natural-interactions` guides. Motion settles, reduced motion shows the final pose, and the ink contours move within a stable click target.
+
+### Verification
+
+- Source data, checksums, licence, strict TypeScript, production build, 12 unit tests and 37 Playwright checks passed. Chromium, Firefox and WebKit each checked that every study animates and settles on palette 179. Checks include axe, reduced motion, keyboard focus, touch, reflow, gallery selection, refresh, swatch mode and existing navigation.
+- A separate Chromium sweep rendered 8,352 resting designs at 248×144. Every palette produced 24 distinct images. All its member colours had opaque pixels, with no unexpected SVG fills. The automated URL and sequence tests also cover all 348 × 24 combinations.
+- Reviewed Chrome desktop and phone layouts, WebKit tablet and touch, forced colours, 200% text and 400% native Chrome zoom. Repeated the WebKit index selection test ten times after fixing a missed click. Enlarged-text page turns now keep keyboard focus in view. Physical mobile devices and screen-reader speech remain untested.
+- The final local Chrome trace at 4× CPU slowdown on loopback measured 283,158 bytes transferred, LCP 276 ms and CLS 0.00301. The first turn included a 54 ms task. Index event samples ranged from 64 to 304 ms across three local runs. Field performance is unmeasured. The production assets use 101.77 kB JS and 7.74 kB CSS after gzip. No runtime dependencies were added.
+
 ## Kinetic edition · 3 December 2026
 
 [App commit](https://github.com/JEDIx420/colorways/commit/2ea69558e10bcc5e800c1c7c3082600f326af42e) · [Follow-up PR](https://github.com/JEDIx420/colorways/pull/2) · [Local setup](../README.md)
