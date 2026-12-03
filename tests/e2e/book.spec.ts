@@ -27,6 +27,8 @@ test('keyboard inspection returns focus and rapid turns survive back and forward
   browserName,
 }) => {
   await page.goto('./')
+  await button(page, 'Skip opening').press('Enter')
+  await expect(page.locator('.opening')).toHaveCount(0)
   const art = button(page, /^Look closer/i)
   const close = button(page, 'Close')
   await expect(button(page, /^Inspect Hermosa Pink/i)).toBeVisible()
@@ -205,7 +207,9 @@ test('the opening page fits common laptop, desktop, and phone viewports', async 
   for (const [width, height] of [
     [1440, 900],
     [1280, 720],
+    [768, 1024],
     [390, 844],
+    [360, 800],
   ]) {
     await page.setViewportSize({ width, height })
     await page.goto('./')
@@ -372,6 +376,7 @@ test('axe checks the spread and each modal surface', async ({ page }) => {
 test('every study moves, settles and respects reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('?palette=179')
+  await button(page, 'Skip opening').click()
   const svg = page.locator('.plate svg.art')
   const seen = new Set<number>()
   for (let step = 0; step < forms.length; step++) {

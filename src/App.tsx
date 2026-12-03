@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { forms, formIndex, nextVariation, featuredVariation } from './art/catalog'
 import { Gallery } from './Gallery'
 import { Book } from './Book'
+import { Opening, shouldOpen } from './Opening'
 import { About } from './About'
 import { Detail } from './Detail'
 import { Index } from './Index'
@@ -28,9 +29,7 @@ export function App() {
   const [bands, setBands] = useState(false)
   const [session, setSession] = useState(0)
   const { id, view, color, art = 0 } = page
-  const [opening, setOpening] = useState(
-    () => !location.search && !matchMedia('(prefers-reduced-motion: reduce)').matches,
-  )
+  const [opening, setOpening] = useState(shouldOpen)
   const finish = useCallback(() => setOpening(false), [])
   const { saved, appearance, warning } = prefs
   const requested = new URLSearchParams(location.search).get('palette')
@@ -163,7 +162,8 @@ export function App() {
       }}
     >
       <div className="wrap">
-        <header>
+        {opening && <Opening finish={finish} />}
+        <header inert={opening}>
           <div className="identity">
             <div className="identity-copy">
               <div className="wordmark">
@@ -236,6 +236,7 @@ export function App() {
         {unknown && <p className="warning">Unknown combination. Opened 176 instead.</p>}
         {warning && <p className="warning">{warning}</p>}
         <main
+          inert={opening}
           onKeyDown={(e) => {
             if (
               view ||
@@ -263,8 +264,6 @@ export function App() {
             replay={replay}
             remix={() => chooseMotion(nextVariation(id, art))}
             motions={() => open('motions')}
-            opening={opening}
-            finish={finish}
             detail={(color) => open('detail', color)}
             direction={page.direction}
           />
@@ -330,7 +329,7 @@ export function App() {
         </main>
       </div>
       <Modal
-        view={view}
+        view={opening ? '' : view}
         close={close}
         message={notice}
         title={

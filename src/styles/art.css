@@ -33,10 +33,6 @@
     transition: --bend 0.48s cubic-bezier(0.16, 0.7, 0.3, 1);
     animation: unfold-ink 2.15s cubic-bezier(0.18, 0.6, 0.26, 1);
   }
-  .live:has(+ .opening) {
-    --arrival: 1.55;
-    animation: none;
-  }
   .live .contour {
     --phase: calc(var(--bend, 0) + var(--arrival, 0));
     transform: rotate(calc(var(--phase) * var(--spin))) translateX(calc(var(--phase) * var(--reach)));

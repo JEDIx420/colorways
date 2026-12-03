@@ -2,6 +2,19 @@
 
 [Open the Living Book](https://jedix420.github.io/colorways/) · [Remix of 344](https://jedix420.github.io/colorways/?palette=344&art=5) · [Black specimen](https://jedix420.github.io/colorways/?palette=344&view=detail&color=159) · [Publishing history](https://github.com/JEDIx420/colorways/actions/workflows/pages.yml)
 
+## The first visit · 3 December 2026
+
+[Desktop cover](screens/opening/desktop.png) · [Tablet](screens/opening/tablet.png) · [Phone](screens/opening/phone.png) · [Opening in motion](screens/opening/first-look.mp4) · [Local preview](../README.md#run-locally)
+
+The fan now opens across the cover, followed by the requested palette or sheet. It runs for 3.1 seconds once per tab session and waits for a background tab to become visible. Tap the cover, press Escape or activate Skip to read immediately. Book controls stay inert until the cover clears. Reduced motion and forced colours go straight to the book. The Modern Web Guidance `motion` and `animate-element-entry-exit` guides informed the page turn and preference handling.
+
+A single flag in session storage remembers the opening from the moment it starts. No new tracking or third-party requests are involved. If the browser denies access to storage, navigation timing helps avoid replay on reload or Back. A fresh navigation in that tab can play it again.
+
+- Data validation, strict type checking, the production build, 12 unit tests and 58 Playwright checks passed. Chromium, Firefox and WebKit covered auto-opening, tab isolation, skipped and repeated visits, linked specimens, touch, keyboard, blocked storage, simulated background visibility and reduced motion.
+- The first hosted run caught 20 pixels of overflow at 1280×720 after a concurrent update added the creator support link. Integrated the latest compact header from main, preserved the link and allowed it to wrap when space runs out. The viewport test also checks 360×800 and 768×1024.
+- Axe reported no WCAG A/AA violations on the visible cover in the three engines. Reviewed Chrome screenshots at 320×568, 390×844, 844×390 and 1440×900 and WebKit at 768×1024. Phone and tablet checks used emulation. Physical devices and screen-reader speech remain untested.
+- A local Chrome trace at 4× CPU slowdown measured a first-view LCP of 344 ms and CLS of 0. The cover continues after that first paint. Production JS is 102.04 kB gzip and CSS is 8.12 kB gzip. Field performance is unmeasured.
+
 ## Motion library and palette index · 3 December 2026
 
 [App commit](https://github.com/JEDIx420/colorways/commit/ab63f45c498991b3b0efd2bd256edbdb6eedf384) · [Live motion picker](https://jedix420.github.io/colorways/?palette=179&view=motions) · [Index](https://jedix420.github.io/colorways/?view=index) · [Local setup](../README.md)
