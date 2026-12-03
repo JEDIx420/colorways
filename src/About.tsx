@@ -23,7 +23,9 @@ export function About() {
         The numbered combinations come from the dictionary. Titles, notes, groups, geometric compositions
         and colour proportions are Colorways interpretations. Today rotates through the collection by
         local calendar day. Surprise me picks a different combination from the full book. Remix redraws
-        the same colours. Copy link keeps the composition you chose. Bookmarks stay in this browser.
+        the same colours. Open Motions to choose from 24 studies, or switch the index to Swatches to
+        compare colours side by side. Copy link keeps the composition you chose. Bookmarks stay in this
+        browser.
       </p>
       <h3>Sources &amp; credits</h3>
       <p>

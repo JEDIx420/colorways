@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import { entry, label, number, type Palette } from './data'
 import { Opening } from './Opening'
+import { forms, formIndex } from './art/catalog'
 import { Art } from './Art'
 import { Icon } from './Icon'
 
 interface Props {
   palette: Palette
+  replay: number
   variation: number
+  motions: () => void
   remix: () => void
   opening: boolean
   finish: () => void
@@ -14,7 +17,17 @@ interface Props {
   direction: number
 }
 
-export function Book({ palette, variation, remix, opening, finish, detail, direction }: Props) {
+export function Book({
+  palette,
+  variation,
+  replay,
+  remix,
+  motions,
+  opening,
+  finish,
+  detail,
+  direction,
+}: Props) {
   const { title, italic, note, curated } = entry(palette)
   const pos = title.indexOf(italic)
   const count = palette.colors.length
@@ -52,7 +65,9 @@ export function Book({ palette, variation, remix, opening, finish, detail, direc
       </div>
       <div className="leaf illustration">
         <div className="artboard">
-          <span className="caps size">{['Two', 'Three', 'Four'][count - 2]} colours</span>
+          <button className="motion-link" onClick={motions} aria-haspopup="dialog">
+            Motions <Icon name="down" /> <i>{forms[formIndex(palette.id, variation)]}</i>
+          </button>
           <button className="remix" onClick={remix} title="New composition, same colours">
             <Icon name="remix" />
             Remix
@@ -69,12 +84,22 @@ export function Book({ palette, variation, remix, opening, finish, detail, direc
               Look closer <Icon name="expand" />
             </span>
             <span className="plate">
-              <Art palette={palette} highlight={highlight} variation={variation} key={variation} live />
+              <Art
+                palette={palette}
+                highlight={highlight}
+                variation={variation}
+                key={variation + '-' + replay}
+                live
+              />
               {opening && <Opening finish={finish} />}
             </span>
           </button>
         </div>
-        <div className={'swatches n' + count}>
+        <div
+          className={'swatches n' + count}
+          role="group"
+          aria-label={['Two', 'Three', 'Four'][count - 2] + ' colours'}
+        >
           {palette.colors.map((c, i) => (
             <button
               key={c.id}

@@ -1,12 +1,68 @@
 import { useRef, useState } from 'react'
-import { Art } from './Art'
+import { Preview, Inks } from './Gallery'
+import { featuredVariation } from './art/catalog'
 import { Icon } from './Icon'
-import { colors, emptyFilters, entry, filterPalettes, groups, label, number, type Filters } from './data'
+import {
+  colors,
+  emptyFilters,
+  entry,
+  filterPalettes,
+  getPalette,
+  groups,
+  label,
+  number,
+  type Filters,
+} from './data'
 import './styles/index.css'
 
 const batch = 24
 
+// The four tabs borrow their inks from the book, too.
+function Emblem({ group }: { group: string }) {
+  const soft = group === 'Soft light'
+  const bold = group === 'Bold contrasts'
+  const [a, b, c, d] = getPalette(!group ? 344 : soft ? 176 : bold ? 179 : 348).colors.map((x) => x.hex)
+  return (
+    <svg aria-hidden="true" className="emblem" viewBox="0 0 32 32">
+      {!group ? (
+        [a, c, b, d].map((ink, i) => (
+          <rect
+            key={ink}
+            x="1"
+            y="3"
+            width="10"
+            height="25"
+            fill={ink}
+            transform={'rotate(' + i * 30 + ' 6 25)'}
+          />
+        ))
+      ) : soft ? (
+        <>
+          <circle r="10" cx="11" cy="13" fill={a} />
+          <circle r="10" cx="21" cy="19" fill={c} />
+          <path d="M11 23Q10 10 21 9Q22 22 11 23" fill={b} />
+        </>
+      ) : bold ? (
+        <>
+          <path fill={a} d="M3 3h26v26H3z" />
+          <path fill={c} d="M3 3h13v13H3zm13 13h13v13H16z" />
+          <circle fill={b} r="5" cx="16" cy="16" />
+        </>
+      ) : (
+        <>
+          <circle r="15" cx="16" cy="16" fill={d} />
+          <circle cx="14" cy="16" r="10" fill={a} />
+          <circle cx="19" cy="13" r="10" fill={d} />
+        </>
+      )}
+    </svg>
+  )
+}
+
 interface Props {
+  art: number
+  bands: boolean
+  setBands: (b: boolean) => void
   filters: Filters
   setFilters: (f: Filters) => void
   saved: Set<number>
@@ -15,7 +71,17 @@ interface Props {
   warning: string
 }
 
-export function Index({ filters, setFilters, saved, active, select, warning }: Props) {
+export function Index({
+  filters,
+  setFilters,
+  saved,
+  active,
+  select,
+  warning,
+  art,
+  bands,
+  setBands,
+}: Props) {
   const [limit, setLimit] = useState(batch)
   const firstNew = useRef<number | null>(null)
   const all = useRef<HTMLButtonElement>(null)
@@ -38,6 +104,7 @@ export function Index({ filters, setFilters, saved, active, select, warning }: P
             aria-pressed={filters.group === group}
             onClick={() => change({ group })}
           >
+            <Emblem group={group} />
             {group || 'All palettes'}
           </button>
         ))}
@@ -112,6 +179,16 @@ export function Index({ filters, setFilters, saved, active, select, warning }: P
             Reset filters
           </button>
         )}
+        <div role="group" className="index-mode" aria-label="Index display">
+          <button aria-label="Art" aria-pressed={!bands} onClick={() => setBands(false)}>
+            <Icon name="index" />
+            <span>Art</span>
+          </button>
+          <button aria-label="Swatches" aria-pressed={bands} onClick={() => setBands(true)}>
+            <Icon name="bands" />
+            <span>Swatches</span>
+          </button>
+        </div>
       </div>
       {results.length === 0 && (
         <p className="index-empty">
@@ -122,11 +199,18 @@ export function Index({ filters, setFilters, saved, active, select, warning }: P
       )}
       <div className="index-grid">
         {results.slice(0, limit).map((p) => {
-          const title = entry(p).title.replace(/\n/g, ' ')
+          const note = entry(p)
+          const italic = note.italic.replace(/\n/g, ' ')
+          const title = note.title.replace(/\n/g, ' ')
+          const start = title.indexOf(italic)
           const current = active === p.id
           const marked = saved.has(p.id)
           return (
-            <button
+            <Preview
+              palette={p}
+              variation={current ? art : featuredVariation(p.id)}
+              bands={bands}
+              aria-description={p.colors.map(label).join(', ')}
               key={p.id}
               className="index-result"
               aria-current={current || undefined}
@@ -139,12 +223,16 @@ export function Index({ filters, setFilters, saved, active, select, warning }: P
                 }
               }}
             >
-              <Art palette={p} />
               <span className="index-number">
-                {number(p.id)} {marked && <Icon name="save" filled />} {current && <span>Current</span>}
+                {number(p.id)} {marked && <Icon name="save" filled />} {current && <b>Current</b>}
+                {!bands && <Inks palette={p} />}
               </span>{' '}
-              <span className="index-title">{title}</span>
-            </button>
+              <span className="index-title">
+                {title.slice(0, start)}
+                <em>{italic}</em>
+                {title.slice(start + italic.length)}
+              </span>
+            </Preview>
           )
         })}
       </div>

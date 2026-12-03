@@ -40,7 +40,7 @@ export function Modal({
   children,
 }: {
   view: Route['view']
-  title: string
+  title: ReactNode
   close: () => void
   message: string
   children: ReactNode

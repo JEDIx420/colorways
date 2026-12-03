@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react'
-import { formName, formCount } from './Art'
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
+import { forms, formIndex, nextVariation, featuredVariation } from './art/catalog'
+import { Gallery } from './Gallery'
 import { Book } from './Book'
 import { About } from './About'
 import { Detail } from './Detail'
@@ -23,6 +24,8 @@ export function App() {
   const [prefs, setPrefs] = useState(readPrefs)
   const [filters, setFilters] = useState((history.state?.draft as Filters) ?? page.collection)
   const [notice, say] = useState('')
+  const [replay, setReplay] = useState(0)
+  const [bands, setBands] = useState(false)
   const [session, setSession] = useState(0)
   const { id, view, color, art = 0 } = page
   const [opening, setOpening] = useState(
@@ -54,6 +57,14 @@ export function App() {
     return () => window.removeEventListener('popstate', restore)
   }, [id])
 
+  // With enlarged type the page controls may sit below the fold.
+  useLayoutEffect(() => {
+    const control = document.activeElement
+    if (!control?.matches('.foot button:focus-visible')) return
+    const { top, bottom } = control.getBoundingClientRect()
+    if (top < 0 || bottom > innerHeight) control.scrollIntoView({ block: 'nearest' })
+  }, [id])
+
   function go(next: Page, replace = false, draft = filters) {
     const overBook = Boolean(next.view && (replace ? history.state?.overBook : !view))
     history[replace ? 'replaceState' : 'pushState'](
@@ -81,7 +92,18 @@ export function App() {
   }
 
   function select(next: number, group: Filters, direction = 1, daily = false) {
-    go({ id: next, view: '', color: 0, collection: group, direction }, Boolean(view), group)
+    go(
+      {
+        id: next,
+        art: next === id ? art : featuredVariation(next),
+        view: '',
+        color: 0,
+        collection: group,
+        direction,
+      },
+      Boolean(view),
+      group,
+    )
     say((daily ? 'Today’s palette. ' : '') + 'Combination ' + number(next))
     if (view || matchMedia('(max-width:899px) and (min-height:500px)').matches) window.scrollTo(0, 0)
   }
@@ -93,10 +115,13 @@ export function App() {
     select(next.id, emptyFilters, next.id > id ? 1 : -1)
   }
 
-  function remix() {
-    const next = (art + 1) % formCount
-    go({ ...page, art: next }, true)
-    say('Composition changed to ' + formName(palette, next) + '.')
+  function chooseMotion(next: number) {
+    if (next === art && view) {
+      setReplay((n) => n + 1)
+      return close()
+    }
+    go({ ...page, view: '', art: next }, true)
+    say('Composition changed to ' + forms[formIndex(id, next)] + '.')
   }
 
   function turn(step: number) {
@@ -230,7 +255,9 @@ export function App() {
             key={id}
             palette={palette}
             variation={art}
-            remix={remix}
+            replay={replay}
+            remix={() => chooseMotion(nextVariation(id, art))}
+            motions={() => open('motions')}
             opening={opening}
             finish={finish}
             detail={(color) => open('detail', color)}
@@ -302,13 +329,22 @@ export function App() {
         close={close}
         message={notice}
         title={
-          view === 'index'
-            ? 'Palette index'
-            : view === 'about'
-              ? 'About Colorways'
-              : 'Combination ' + number(id)
+          view === 'index' ? (
+            <>
+              Palette <em>index</em>
+            </>
+          ) : view === 'motions' ? (
+            <>
+              Motion <em>studies</em>
+            </>
+          ) : view === 'about' ? (
+            'About Colorways'
+          ) : (
+            'Combination ' + number(id)
+          )
         }
       >
+        {view === 'motions' && <Gallery palette={palette} art={art} choose={chooseMotion} />}
         {view === 'index' && (
           <Index
             key={session}
@@ -316,6 +352,9 @@ export function App() {
             setFilters={setFilters}
             saved={saved}
             active={id}
+            art={art}
+            bands={bands}
+            setBands={setBands}
             warning={warning}
             select={(id) => select(id, filters)}
           />

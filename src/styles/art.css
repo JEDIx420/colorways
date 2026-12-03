@@ -17,6 +17,10 @@
   overflow: hidden;
   forced-color-adjust: none;
 }
+/* A press must stay on the SVG while the contours move or mount under it. */
+.art > g {
+  pointer-events: none;
+}
 .art .contour {
   stroke-width: 0;
 }
@@ -47,6 +51,78 @@
     }
     72% {
       --arrival: -0.13;
+    }
+    100% {
+      --arrival: 0;
+    }
+  }
+}
+@property --cross {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .live:not([data-rhythm='turn']) {
+    transition-property: --bend, --cross;
+  }
+  .live[data-rhythm='flow'] {
+    animation: flow 2.35s ease-in-out;
+  }
+  .live[data-rhythm='step'] {
+    animation: step-in 1.7s cubic-bezier(0.3, 0.22, 0.46, 1);
+  }
+  .live[data-rhythm='tilt'] {
+    animation: tilt 2.1s cubic-bezier(0.22, 0.25, 0.35, 1);
+  }
+  .live:not([data-rhythm='turn']) .contour {
+    --offset: clamp(-0.24, var(--arrival, 0) * var(--stagger), 1);
+    --x: calc(var(--bend, 0) * 0.7 + var(--offset));
+    --y: calc(var(--cross, 0) * 0.7 + var(--offset));
+    transform: translate(calc(var(--x) * var(--reach)), calc(var(--y) * var(--rise)))
+      rotate(calc(var(--x) * var(--spin)))
+      scale(calc(1 + var(--x) * var(--sx)), calc(1 + var(--y) * var(--sy)));
+  }
+  .look:focus-visible .live {
+    --cross: 0.3;
+  }
+  .preview .live {
+    animation: preview-ink 1.45s ease-in-out;
+  }
+  @keyframes preview-ink {
+    0%,
+    100% {
+      --arrival: 0;
+    }
+    42% {
+      --arrival: 0.85;
+    }
+  }
+  @keyframes flow {
+    0% {
+      --arrival: 1;
+    }
+    66% {
+      --arrival: -0.12;
+    }
+    100% {
+      --arrival: 0;
+    }
+  }
+  @keyframes step-in {
+    0% {
+      --arrival: 1;
+    }
+    78% {
+      --arrival: -0.035;
+    }
+    100% {
+      --arrival: 0;
+    }
+  }
+  @keyframes tilt {
+    0% {
+      --arrival: 1;
     }
     100% {
       --arrival: 0;

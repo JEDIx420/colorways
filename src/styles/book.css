@@ -371,9 +371,27 @@ h1.factual {
   grid-template-rows: auto auto;
   column-gap: clamp(12px, 2.1cqi, 28px);
 }
-.size {
+.motion-link {
   grid-area: 1/1;
-  align-self: center;
+  z-index: 1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font: 500 0.875rem/1.3 var(--sans);
+}
+.motion-link i {
+  color: var(--muted);
+  font: italic 1.125rem var(--serif);
+  margin: 0.18em 0 0 0.45em;
+}
+.motion-link .icon {
+  width: 1em;
+}
+@container (max-width:68rem) {
+  .motion-link i {
+    display: none;
+  }
 }
 .remix {
   grid-area: 1/2;
@@ -554,6 +572,7 @@ code {
 }
 @media (hover: hover) and (pointer: fine) {
   header button:hover,
+  .motion-link:hover,
   .remix:hover,
   .paging button:enabled:hover,
   .filtered button:hover {
@@ -911,10 +930,7 @@ code {
   .plate {
     margin-top: 0;
   }
-  .size {
-    font-size: 0.75rem;
-    letter-spacing: 0.07em;
-  }
+  .motion-link,
   .remix,
   .cue {
     font-size: 0.8125rem;
@@ -981,20 +997,10 @@ code {
     gap: 0.42rem;
   }
   .artboard {
-    grid-template-columns: 1fr auto;
+    column-gap: 8px;
   }
-  .size {
+  .remix .icon {
     display: none;
-  }
-  .remix {
-    grid-column: 1;
-    justify-self: start;
-  }
-  .look {
-    grid-column: 1/3;
-  }
-  .cue {
-    grid-column: 2;
   }
   .surprise {
     padding-inline: 0.6rem;
@@ -1022,6 +1028,12 @@ code {
 }
 
 @container (max-width:18rem) {
+  header nav {
+    column-gap: 0.35rem;
+  }
+  .motion-link {
+    margin-right: 0.5rem;
+  }
   header,
   header nav,
   .foot {

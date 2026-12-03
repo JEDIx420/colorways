@@ -1,4 +1,6 @@
 const paths = {
+  down: 'M5 9l7 7 7-7',
+  bands: 'M3 4h18v16H3z M9 4v16M15 4v16',
   about: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M12 11v6 M12 7v.6',
   surprise: 'M12 2v20 M2 12h20 M5 5l14 14 M5 19 19 5 M8 3l8 18 M3 8l18 8 M8 21 16 3 M3 16 21 8',
   remix: 'M4 10a8 8 0 0 1 14-3l2 2 M20 4v5h-5 M20 14a8 8 0 0 1-14 3l-2-2 M4 20v-5h5',
