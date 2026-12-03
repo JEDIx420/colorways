@@ -99,3 +99,5 @@ export const notes: Partial<Record<number, FieldNote>> = {
     note: 'Three greens trace the distance from a sunlit leaf to the shade below. The purple is dark enough to hide among them.',
   },
 }
+
+export const forms = ['Tide', 'Pleat', 'Orbit', 'Spiral', 'Ripple', 'Bloom'] as const

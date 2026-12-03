@@ -1,0 +1,83 @@
+.opening {
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.opening-page {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  color: var(--ink);
+  text-align: center;
+  transform-origin: left;
+  font: 450 clamp(12px, 3cqi, 17px)/1.35 var(--sans);
+}
+.opening svg {
+  display: block;
+  height: 46%;
+  margin-bottom: 4%;
+}
+.opening i {
+  margin-top: 1.2%;
+  font: italic 430 clamp(15px, 5.5cqi, 33px)/1.1 var(--serif);
+  letter-spacing: -0.02em;
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .opening {
+    display: block;
+  }
+  .opening-page {
+    animation: opening-page 2260ms both;
+  }
+  .opening-page::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(95deg, #172e3b42, transparent 72%, #172e3b13);
+    animation: opening-shade 480ms 1700ms ease-out both;
+  }
+  .opening path {
+    animation: opening-fan 860ms cubic-bezier(0.34, 0.1, 0.2, 1) both;
+    animation-delay: calc(45ms * var(--sheet) + 85ms * var(--side));
+  }
+}
+@keyframes opening-shade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes opening-fan {
+  from {
+    transform: rotate(-66deg);
+  }
+  to {
+    transform: rotate(calc(-10deg * var(--sheet)));
+  }
+}
+@keyframes opening-page {
+  75% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.6, 0.1, 0.25, 1);
+  }
+  to {
+    transform: perspective(1400px) rotateY(-90deg);
+    visibility: hidden;
+  }
+}
+
+/* The credit moves from the animated plate to the facing page. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .edition {
+    transition: opacity var(--turn);
+  }
+  .book:has(.opening) .edition {
+    opacity: 0;
+  }
+}

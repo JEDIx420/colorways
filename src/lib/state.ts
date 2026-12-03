@@ -1,6 +1,9 @@
 import { getPalette } from '../data'
 
+import { forms } from '../data/editorial'
+
 export type Route = {
+  art?: number
   id: number
   view: 'detail' | 'index' | 'about' | ''
   color: number
@@ -17,15 +20,18 @@ export function readRoute(search: string): Route {
   const view = params.get('view')
   const color = readId(params.get('color'))
   const validPalette = id === palette.id || !params.has('palette')
+  const art = readId(params.get('art'))
   return {
+    ...(validPalette && art > 0 && art < forms.length ? { art } : {}),
     id: palette.id,
     view: view === 'detail' || view === 'index' || view === 'about' ? view : '',
     color: view === 'detail' && validPalette && palette.colors.some((c) => c.id === color) ? color : 0,
   }
 }
 
-export function query({ id, view, color }: Route): string {
+export function query({ id, view, color, art }: Route): string {
   const params = new URLSearchParams({ palette: String(id) })
+  if (art) params.set('art', String(art))
   if (view) params.set('view', view)
   if (view === 'detail' && color) params.set('color', String(color))
   return '?' + params.toString()

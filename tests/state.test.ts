@@ -58,3 +58,11 @@ test('corrupt and denied storage produce honest warnings, retaining valid IDs', 
   expect(readPrefs().warning).toMatch(/unavailable/)
   expect(writePrefs(new Set([6]), 'paper')).toMatch(/reload/)
 })
+
+test('links retain valid remixes, including in detail, and ignore unknown designs', () => {
+  const link = '?palette=176&art=4&view=detail&color=1'
+  expect(query(readRoute(link))).toBe(link)
+  for (const value of ['0', '6', '-1', 'Infinity', '2.7', 'none']) {
+    expect(query(readRoute('?palette=176&art=' + value))).toBe('?palette=176')
+  }
+})

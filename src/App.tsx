@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { formName, formCount } from './Art'
 import { Book } from './Book'
 import { About } from './About'
 import { Detail } from './Detail'
@@ -23,7 +24,11 @@ export function App() {
   const [filters, setFilters] = useState((history.state?.draft as Filters) ?? page.collection)
   const [notice, say] = useState('')
   const [session, setSession] = useState(0)
-  const { id, view, color } = page
+  const { id, view, color, art = 0 } = page
+  const [opening, setOpening] = useState(
+    () => !location.search && !matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
+  const finish = useCallback(() => setOpening(false), [])
   const { saved, appearance, warning } = prefs
   const requested = new URLSearchParams(location.search).get('palette')
   const unknown = requested !== null && (!/^\d+$/.test(requested) || Number(requested) !== id)
@@ -39,6 +44,7 @@ export function App() {
   useEffect(() => {
     function restore() {
       const restored = current()
+      setOpening(false)
       setPage(restored)
       if (restored.view) setSession((n) => n + 1)
       if (restored.id !== id) setFilters(history.state?.draft ?? restored.collection)
@@ -56,6 +62,7 @@ export function App() {
       query(next),
     )
     if (next.view && next.view !== view) setSession((n) => n + 1)
+    finish()
     setPage(next)
     setFilters(draft)
     say('')
@@ -77,6 +84,19 @@ export function App() {
     go({ id: next, view: '', color: 0, collection: group, direction }, Boolean(view), group)
     say((daily ? 'Today’s palette. ' : '') + 'Combination ' + number(next))
     if (view || matchMedia('(max-width:899px) and (min-height:500px)').matches) window.scrollTo(0, 0)
+  }
+
+  function surprise() {
+    // Uniform choice over the full collection, skipping the open page.
+    const index = Math.floor(Math.random() * (palettes.length - 1))
+    const next = palettes[index >= palettes.indexOf(palette) ? index + 1 : index]
+    select(next.id, emptyFilters, next.id > id ? 1 : -1)
+  }
+
+  function remix() {
+    const next = (art + 1) % formCount
+    go({ ...page, art: next }, true)
+    say('Composition changed to ' + formName(palette, next) + '.')
   }
 
   function turn(step: number) {
@@ -119,8 +139,21 @@ export function App() {
     >
       <div className="wrap">
         <header>
-          <div className="wordmark">
-            colorways<span>.</span>
+          <div className="identity">
+            <div className="wordmark">
+              colorways<span>.</span>
+            </div>
+            <button
+              className="ribbon"
+              onClick={bookmark}
+              aria-label={'Bookmark combination ' + number(palette.id)}
+              title={saved.has(id) ? 'Remove bookmark' : 'Bookmark this page'}
+              aria-pressed={saved.has(id)}
+            >
+              <span>
+                <Icon name={saved.has(id) ? 'check' : 'save'} />
+              </span>
+            </button>
           </div>
           <nav aria-label="Discover">
             <button className="named" onClick={() => open('index')} aria-label="Index">
@@ -134,7 +167,7 @@ export function App() {
               aria-current={id === today(new Date()) || undefined}
             >
               <Icon name="today" />
-              Today<span className="extra">’s palette</span>
+              Today
             </button>
             <button
               onClick={() => open('index', 0, { ...emptyFilters, saved: true })}
@@ -143,6 +176,10 @@ export function App() {
               <Icon name="save" filled={!!saved.size} />
               <span className="extra">Bookmarks</span>{' '}
               {saved.size > 0 && <span className="tally">{saved.size}</span>}
+            </button>
+            <button onClick={() => open('about')} aria-label="About">
+              <Icon name="about" />
+              <span className="extra">About</span>
             </button>
             <button
               className="theme"
@@ -192,63 +229,73 @@ export function App() {
           <Book
             key={id}
             palette={palette}
-            saved={saved.has(id)}
-            bookmark={bookmark}
+            variation={art}
+            remix={remix}
+            opening={opening}
+            finish={finish}
             detail={(color) => open('detail', color)}
             direction={page.direction}
           />
-          <nav className="paging" aria-label="Turn pages">
-            <button
-              className="previous"
-              aria-label="Previous page"
-              disabled={list.length === 1}
-              onClick={() => turn(-1)}
-            >
-              <Arrow />
-              <span>Previous</span>
-            </button>
-            <div
-              className="position"
-              aria-label={`Position ${position + 1} of ${list.length}`}
-              role="group"
-            >
-              <span className="ruler" aria-hidden="true">
-                <i style={{ left: progress + '%' }} />
-              </span>
-              {position + 1}
-              <span>/</span>
-              {list.length}
-            </div>
-            <button
-              className="next"
-              aria-label="Next page"
-              disabled={list.length === 1}
-              onClick={() => turn(1)}
-            >
-              <span>Next page</span>
-              <Arrow />
-            </button>
-          </nav>
-          {list.length !== palettes.length && (
-            <div className="filtered">
-              {collection.group || (collection.saved ? 'Bookmarks' : 'Filtered index')}
-              <button onClick={() => select(id, emptyFilters)}>
-                Read all 348 <Icon name="out" />
+          <div className="foot">
+            <div className="draw">
+              <button className="surprise" onClick={surprise}>
+                <Icon name="surprise" />
+                Surprise me
               </button>
+              {list.length !== palettes.length && (
+                <div className="filtered">
+                  {collection.group || (collection.saved ? 'Bookmarks' : 'Filtered index')}
+                  <button
+                    onClick={(e) => {
+                      e.currentTarget
+                        .closest('.draw')
+                        ?.querySelector<HTMLButtonElement>('.surprise')
+                        ?.focus()
+                      select(id, emptyFilters)
+                    }}
+                  >
+                    Read all 348 <Icon name="out" />
+                  </button>
+                </div>
+              )}
             </div>
-          )}
+            <nav className="paging" aria-label="Turn pages">
+              <button
+                className="previous"
+                aria-label="Previous page"
+                disabled={list.length === 1}
+                onClick={() => turn(-1)}
+              >
+                <Arrow />
+                <span>Previous</span>
+              </button>
+              <div
+                className="position"
+                aria-label={`Position ${position + 1} of ${list.length}`}
+                role="group"
+              >
+                <span className="ruler" aria-hidden="true">
+                  <i style={{ left: progress + '%' }} />
+                </span>
+                {position + 1}
+                <span>/</span>
+                {list.length}
+              </div>
+              <button
+                className="next"
+                aria-label="Next page"
+                disabled={list.length === 1}
+                onClick={() => turn(1)}
+              >
+                <span>Next page</span>
+                <Arrow />
+              </button>
+            </nav>
+          </div>
           <div className="sr" role="status">
             {!view && notice}
           </div>
         </main>
-        <footer>
-          <span>
-            After <i>A Dictionary of Color Combinations</i> by Sanzo Wada
-          </span>
-          <button onClick={() => open('about')} aria-label="About">
-            About <Icon name="out" />
-          </button>
-        </footer>
       </div>
       <Modal
         view={view}
@@ -275,6 +322,7 @@ export function App() {
         )}
         {view === 'detail' && (
           <Detail
+            art={art}
             key={session}
             palette={palette}
             color={color}

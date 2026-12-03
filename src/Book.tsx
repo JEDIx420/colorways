@@ -1,17 +1,20 @@
 import { useState } from 'react'
 import { entry, label, number, type Palette } from './data'
+import { Opening } from './Opening'
 import { Art } from './Art'
 import { Icon } from './Icon'
 
 interface Props {
   palette: Palette
-  saved: boolean
-  bookmark: () => void
+  variation: number
+  remix: () => void
+  opening: boolean
+  finish: () => void
   detail: (color: number) => void
   direction: number
 }
 
-export function Book({ palette, saved, bookmark, detail, direction }: Props) {
+export function Book({ palette, variation, remix, opening, finish, detail, direction }: Props) {
   const { title, italic, note, curated } = entry(palette)
   const pos = title.indexOf(italic)
   const count = palette.colors.length
@@ -23,19 +26,10 @@ export function Book({ palette, saved, bookmark, detail, direction }: Props) {
     <article className="book" aria-label={'Combination ' + number(palette.id)}>
       <div className="leaf story">
         <div className="combination">
-          <span className="caps">Combination</span> <span className="serial">{number(palette.id)}</span>
+          <span className="caps long-id">Combination</span>
+          <span className="caps short-id">Sanzo Wada · No.</span>{' '}
+          <span className="serial">{number(palette.id)}</span>
         </div>
-        <button
-          className="ribbon"
-          onClick={bookmark}
-          aria-label={'Bookmark combination ' + number(palette.id)}
-          title={saved ? 'Remove bookmark' : 'Bookmark this page'}
-          aria-pressed={saved}
-        >
-          <span>
-            <Icon name={saved ? 'check' : 'save'} />
-          </span>
-        </button>
         <div className="prose">
           <h1 className={curated ? '' : 'factual'}>
             {title.slice(0, pos)}
@@ -49,12 +43,20 @@ export function Book({ palette, saved, bookmark, detail, direction }: Props) {
         </div>
         <div className="edition">
           <img src="mark.svg" alt="" width="32" height="32" />
-          Studies in colour <span>·</span> Volume I
+          <span>
+            Inspired by Sanzo Wada’s
+            <br />
+            <i>A Dictionary of Color Combinations</i>
+          </span>
         </div>
       </div>
       <div className="leaf illustration">
         <div className="artboard">
           <span className="caps size">{['Two', 'Three', 'Four'][count - 2]} colours</span>
+          <button className="remix" onClick={remix} title="New composition, same colours">
+            <Icon name="remix" />
+            Remix
+          </button>
           <button
             className="look"
             aria-label={'Look closer, composition in ' + palette.colors.map(label).join(', ')}
@@ -66,7 +68,10 @@ export function Book({ palette, saved, bookmark, detail, direction }: Props) {
             <span className="cue">
               Look closer <Icon name="expand" />
             </span>
-            <Art palette={palette} highlight={highlight} />
+            <span className="plate">
+              <Art palette={palette} highlight={highlight} variation={variation} key={variation} live />
+              {opening && <Opening finish={finish} />}
+            </span>
           </button>
         </div>
         <div className={'swatches n' + count}>

@@ -1,6 +1,8 @@
 # Colorways — The Living Book
 
-Explore 348 combinations of 159 named colours from Sanzo Wada’s *A Dictionary of Color Combinations*. Open a composition or swatch to inspect its colours, turn through the book, or choose a collection from the index. The artwork and field notes are original Colorways interpretations.
+[**Read Colorways online**](https://jedix420.github.io/colorways/) · [Palette 344](https://jedix420.github.io/colorways/?palette=344&art=5)
+
+Explore 348 combinations of 159 named colours from Sanzo Wada’s *A Dictionary of Color Combinations*. Open a composition or swatch to inspect its colours, turn through the book, or choose a collection from the index. Surprise me jumps to a different combination. Remix rearranges the same colours, and Copy link keeps your choice. The artwork and field notes are original Colorways interpretations.
 
 Colorways is a static React and TypeScript application built with Vite. The data and fonts are served locally. Bookmarks stay in the current browser. No account, API key or backend is required.
 
@@ -13,7 +15,7 @@ git clone https://github.com/JEDIx420/colorways.git
 cd colorways
 ```
 
-To review the implementation before it merges, run `git switch feat/living-book`. With nvm, run `nvm install` and `nvm use` to select the version pinned in [.nvmrc](.nvmrc).
+With nvm, run `nvm install` and `nvm use` to select the version pinned in [.nvmrc](.nvmrc).
 
 ```sh
 npm ci
@@ -41,7 +43,7 @@ See the [implementation report](docs/IMPLEMENTATION_REPORT.md) for screenshots, 
 
 ## GitHub Pages
 
-[Checks](.github/workflows/checks.yml) runs on pull requests and pushes to `main`. Publishing is a separate manual step. Once changes have merged and the checks pass, choose **GitHub Actions** under **Settings → Pages → Build and deployment → Source**. Run [Publish to Pages](.github/workflows/pages.yml) from `main` in the Actions tab. The deployment job returns the site URL. Verify the initial spread and reload a direct palette link there.
+[Checks](.github/workflows/checks.yml) runs on pull requests and pushes to `main`. Publishing is a separate manual step. Pages uses **GitHub Actions** as the source. After merging and verifying changes, run [Publish to Pages](.github/workflows/pages.yml) from `main` in the Actions tab. The deployment job returns the site URL. Verify the initial spread and reload a direct palette link there.
 
 ## Sources and credits
 

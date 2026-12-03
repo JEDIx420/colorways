@@ -1,4 +1,32 @@
-# The Living Book
+# Colorways on GitHub Pages
+
+[Open the Living Book](https://jedix420.github.io/colorways/) · [Remix of 344](https://jedix420.github.io/colorways/?palette=344&art=5) · [Black specimen](https://jedix420.github.io/colorways/?palette=344&view=detail&color=159) · [Publishing history](https://github.com/JEDIx420/colorways/actions/workflows/pages.yml)
+
+## Kinetic edition · 3 December 2026
+
+[App commit](https://github.com/JEDIx420/colorways/commit/2ea69558e10bcc5e800c1c7c3082600f326af42e) · [Follow-up PR](https://github.com/JEDIx420/colorways/pull/2) · [Local setup](../README.md)
+
+The masthead, navigation, source credit and About action now sit on the paper. The opening fans out 14 source colours to introduce Wada’s dictionary. It yields to the first interaction, runs once per fresh homepage load, and skips deep links and reduced motion. The mobile heading names Wada. About includes the book title, publisher and digitization credits.
+
+![White spread with an abstract composition in three colours](screens/live/desktop.png)
+
+[Opening](screens/live/opening.png) · [Phone](screens/live/phone.png) · [Tablet](screens/live/tablet.png) · [Quartet](screens/live/quartet.png) · [Index](screens/live/index.png) · [Specimen](screens/live/specimen.png) · [Motion recording](screens/live/reading.mp4)
+
+**Surprise me** selects from the other 347 pages with equal probability, clearing any collection filters. Back returns to the previous collection. **Remix** cycles through six original contour drawings with the same inks. The optional validated `art` parameter keeps that choice across reload, inspection and Copy link. The recording fixes the random sample at 344 for demonstration.
+
+Repeated curved forms and contrasting neighbours take inspiration from [MoMA’s Good Vibrations](https://www.moma.org/calendar/galleries/5808) and Josef Albers’s [Interaction of Color](https://yalebooks.yale.edu/book/9780300179354/interaction-of-color/). Each composition settles after arrival. Fine-pointer motion bends the contours. Index previews stay still. All swatches retain the original values. No framework or runtime dependency was added. The [Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance) CLI 1.0.3 motion search and retrieved `motion` guide informed finite, interruptible animation and reduced-motion fallbacks.
+
+### Checks on the revision
+
+- `npm run check:data`, strict `npm run typecheck`, `npm run build`, 10 unit tests and 31 Playwright checks passed. Engine versions and local setup match the first review below. The updated checks include Surprise me with Back/Forward, Remix, the opening viewport, and valid and invalid remix links.
+- An additional Chromium sweep rasterized all 2,088 resting compositions. Each contained all of its exact member colours. Every unfiltered spread fit without scrolling at 360×800, 390×844, 430×932, 768×1024, 820×1180, 1024×768, 1280×720, 1280×800, 1366×768, 1440×900 and 1536×864. Shorter viewports and enlarged text can scroll. Removed the outside footer and fixed focus obstruction beneath the mobile controls.
+- Verified touch and keyboard flows in Chromium and WebKit, 400% native Chrome zoom and 200% text reflow. Axe checks passed across all three automated engines. Mobile hardware and native screen-reader speech remain unverified.
+- Under the same local lab profile as the first review, JS was 96.69 kB gzip and CSS 6.78 kB gzip. First-view transfer was 277,152 bytes, LCP 192 ms and CLS 0.00301. Maximum event samples for Next, Next, Previous and Index were 64, 48, 48 and 56 ms. No long tasks in this run. Field performance remains unmeasured.
+- Pages uses GitHub Actions. [The first deployment](https://github.com/JEDIx420/colorways/actions/runs/47162011097) passed after PR #1 merged. The homepage, palette 344 and its Black specimen each returned HTTP 200 on first load and browser refresh with local fonts and no browser errors. Subsequent releases are recorded in the publishing history above.
+
+---
+
+## Original implementation review before publication
 
 3 December 2026 · [PR #1](https://github.com/JEDIx420/colorways/pull/1) · [App commit](https://github.com/JEDIx420/colorways/commit/17f57b61628f02ce97d76011ee54176a75e3e41f) · [PR checks](https://github.com/JEDIx420/colorways/pull/1/checks)
 
