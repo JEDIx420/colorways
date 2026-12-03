@@ -1,0 +1,246 @@
+import { readFile } from 'node:fs/promises'
+import AxeBuilder from '@axe-core/playwright'
+import { test as base, expect, type Page } from '@playwright/test'
+
+const test = base.extend({
+  page: async ({ page }, use) => {
+    const errors: string[] = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text())
+    })
+    await use(page)
+    expect(errors).toEqual([])
+  },
+})
+
+const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: true })
+
+const palette = (page: Page, id: number) =>
+  expect(page).toHaveURL(
+    (url) => url.pathname === '/colorways/' && Number(url.searchParams.get('palette')) === id,
+  )
+
+test('keyboard inspection returns focus and rapid turns survive back and forward', async ({
+  page,
+  browserName,
+}) => {
+  await page.goto('./')
+  const art = button(page, /^Look closer/i)
+  const close = button(page, 'Close')
+  await expect(button(page, /^Inspect Hermosa Pink/i)).toBeVisible()
+  await art.focus()
+  for (const key of ['Enter', 'Space']) {
+    await page.keyboard.press(key)
+    await expect(close).toBeFocused()
+    // WebKit on macOS uses Option+Tab to include buttons with default keyboard settings.
+    let tab = 'Tab'
+    await page.keyboard.press(tab)
+    if (
+      browserName === 'webkit' &&
+      process.platform === 'darwin' &&
+      (await page.evaluate(() => document.activeElement === document.body))
+    ) {
+      await close.focus()
+      tab = 'Alt+Tab'
+      await page.keyboard.press(tab)
+    }
+    await expect(button(page, 'Composition')).toBeFocused()
+    await page.keyboard.press('Shift+' + tab)
+    await expect(close).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(art).toBeFocused()
+  }
+
+  const next = button(page, 'Next page')
+  await next.focus()
+  for (const key of ['Enter', 'Enter', 'ArrowLeft', 'ArrowRight', 'ArrowLeft']) {
+    await page.keyboard.press(key)
+  }
+  await palette(page, 177)
+  await expect(next).toBeFocused()
+  await page.goBack()
+  await palette(page, 178)
+  await page.goForward()
+  await palette(page, 177)
+  await expect(button(page, /^Inspect Pale Burnt Lake/i)).toBeVisible()
+})
+
+test('direct detail links reload and close locally, even with an invalid colour', async ({ page }) => {
+  await page.goto('?palette=176&view=detail&color=1')
+  await page.reload()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText(/#f9c1ce/i)
+  await expect(dialog).toContainText(/249,?\s+193,?\s+206/)
+  await button(page, 'Close').click()
+  await palette(page, 176)
+  await expect(dialog).toBeHidden()
+
+  await page.goto('?palette=348&view=detail&color=1&unknown=true')
+  await expect(dialog).toBeVisible()
+  await expect(dialog).not.toContainText('Hermosa Pink')
+  await page.keyboard.press('Escape')
+  await button(page, 'Next page').click()
+  await palette(page, 1)
+  await button(page, 'Previous page').click()
+  await palette(page, 348)
+})
+
+test('index combines filters, keeps the selected collection and restores bookmarks', async ({
+  page,
+}) => {
+  await page.goto('./')
+  const bookmark = button(page, 'Bookmark combination 176')
+  await bookmark.click()
+  await page.reload()
+  await expect(bookmark).toHaveAttribute('aria-pressed', 'true')
+
+  const index = button(page, 'Index')
+  const search = page.getByLabel('Search palettes')
+  const results = button(page, /^Open combination /)
+  await index.click()
+  await search.fill('Hermosa')
+  await search.press('ArrowRight')
+  await expect(results).toHaveCount(3)
+  await button(page, 'Two colours').click()
+  await expect(results).toHaveCount(0)
+  await button(page, 'Reset filters').click()
+  await search.fill('#F9C1CE')
+  await button(page, 'Three colours').click()
+  await expect(results).toHaveCount(2)
+  await button(page, /^Open combination 227/).click()
+  await palette(page, 227)
+  await button(page, 'Next page').click()
+  await palette(page, 176)
+  await index.click()
+  await expect(search).toHaveValue('#F9C1CE')
+  await button(page, 'Saved only').click()
+  await expect(results).toHaveCount(1)
+  await results.click()
+  await expect(button(page, 'Next page')).toBeDisabled()
+  await expect(button(page, 'Previous page')).toBeDisabled()
+})
+
+test('copy failure leaves readable values and downloads contain the original quartet', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: () => Promise.reject(new Error('Permission denied')) },
+    })
+  })
+  await page.goto('?palette=344')
+  await button(page, /^Inspect Black/i).click()
+  await button(page, 'Copy HEX').click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText(/manually|couldn.t copy|select and copy|clipboard/i)
+  await expect(dialog.getByLabel('HEX', { exact: true })).toHaveValue('#111314')
+  await button(page, 'Copy link').click()
+  await expect(dialog.getByRole('link')).toHaveAttribute('href', /\/colorways\/\?palette=344$/)
+  for (const type of ['JSON', 'SVG']) {
+    const pending = page.waitForEvent('download')
+    await button(page, 'Download ' + type).click()
+    const download = await pending
+    const contents = await readFile(await download.path(), 'utf8')
+    expect(download.suggestedFilename()).toMatch(new RegExp('\\.' + type + '$', 'i'))
+    for (const value of ['344', 'Wada', 'Cinnamon Buff', '#fdc57e', '#1c4286', '#a36aa5', '#111314']) {
+      expect(contents.toLowerCase()).toContain(value.toLowerCase())
+    }
+    if (type === 'JSON') expect(JSON.parse(contents)).toBeTruthy()
+    else {
+      const valid = await page.evaluate((xml) => {
+        const doc = new DOMParser().parseFromString(xml, 'image/svg+xml')
+        return doc.documentElement.localName === 'svg' && !doc.querySelector('parsererror')
+      }, contents)
+      expect(valid).toBe(true)
+    }
+  }
+})
+
+test('navigation tolerates denied storage, missing transitions and motion changes', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(document, 'startViewTransition', { value: undefined })
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('Storage blocked', 'SecurityError')
+      },
+    })
+  })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./')
+  await button(page, 'Bookmark combination 176').click()
+  await expect(page.locator('body')).toContainText(
+    /unavailable|couldn.t save|this session|reload|temporar/i,
+  )
+  await button(page, 'Next page').click()
+  await palette(page, 177)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await button(page, /^Look closer/i).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.keyboard.press('Escape')
+  await button(page, 'Previous page').click()
+  await palette(page, 176)
+})
+
+async function checkReflow(page: Page) {
+  await page.evaluate(() => document.fonts.ready)
+  const overflow = await page.evaluate(() =>
+    [document.documentElement, ...document.querySelectorAll('dialog[open], button')]
+      .filter((element) => element.clientWidth > 0 && element.scrollWidth > element.clientWidth + 1)
+      .map((element) => element.outerHTML.slice(0, 120)),
+  )
+  expect(overflow).toEqual([])
+}
+
+test.describe('touch and reflow', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 568 } })
+
+  test('first tap opens a quartet on a narrow page and a rotated sheet', async ({ page }) => {
+    await page.goto('?palette=348')
+    const art = button(page, /^Look closer/i)
+    await expect(art).toBeVisible()
+    await checkReflow(page)
+    await art.tap()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await checkReflow(page)
+    await page.setViewportSize({ width: 844, height: 390 })
+    await checkReflow(page)
+    await button(page, 'Close').tap()
+    await page.setViewportSize({ width: 390, height: 844 })
+    await button(page, /^Inspect Cotinga Purple/i).tap()
+    await expect(page.getByRole('dialog')).toContainText(/#501345/i)
+    await button(page, 'Close').tap()
+    await page.addStyleTag({ content: 'html {font-size: 200% !important}' })
+    await checkReflow(page)
+    await button(page, 'Index').tap()
+    await checkReflow(page)
+  })
+})
+
+test('axe checks the spread and each modal surface', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.resolve() } })
+  })
+  await page.goto('./')
+  await button(page, 'Bookmark combination 176').click()
+  const audit = async () => {
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze()
+    expect(violations).toEqual([])
+  }
+  await audit()
+  await button(page, /^Inspect Hermosa Pink/i).click()
+  await button(page, 'Copy RGB').click()
+  await expect(page.getByRole('dialog')).toContainText('Copied RGB')
+  await audit()
+  await button(page, /3 combinations with this colour/i).click()
+  await expect(button(page, /^Open combination /)).toHaveCount(3)
+  await audit()
+  await page.keyboard.press('Escape')
+  await button(page, 'About').click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await audit()
+})
