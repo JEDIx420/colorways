@@ -1,11 +1,10 @@
 import { getPalette } from '../data'
-
-import { forms } from '../data/editorial'
+import { forms } from '../art/catalog'
 
 export type Route = {
   art?: number
   id: number
-  view: 'detail' | 'index' | 'about' | ''
+  view: 'detail' | 'index' | 'motions' | 'about' | ''
   color: number
 }
 
@@ -24,7 +23,7 @@ export function readRoute(search: string): Route {
   return {
     ...(validPalette && art > 0 && art < forms.length ? { art } : {}),
     id: palette.id,
-    view: view === 'detail' || view === 'index' || view === 'about' ? view : '',
+    view: view === 'detail' || view === 'index' || view === 'motions' || view === 'about' ? view : '',
     color: view === 'detail' && validPalette && palette.colors.some((c) => c.id === color) ? color : 0,
   }
 }

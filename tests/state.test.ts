@@ -62,7 +62,11 @@ test('corrupt and denied storage produce honest warnings, retaining valid IDs', 
 test('links retain valid remixes, including in detail, and ignore unknown designs', () => {
   const link = '?palette=176&art=4&view=detail&color=1'
   expect(query(readRoute(link))).toBe(link)
-  for (const value of ['0', '6', '-1', 'Infinity', '2.7', 'none']) {
+  const gallery = '?palette=344&art=23&view=motions'
+  expect(query(readRoute(gallery + '&color=159'))).toBe(gallery)
+  expect(readRoute('?palette=349&art=23&view=motions')).toEqual({ id: 176, view: 'motions', color: 0 })
+  expect(readRoute('?palette=344')).toEqual({ id: 344, view: '', color: 0 })
+  for (const value of ['0', '24', '-1', 'Infinity', '2.7', 'none']) {
     expect(query(readRoute('?palette=176&art=' + value))).toBe('?palette=176')
   }
 })

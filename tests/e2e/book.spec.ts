@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import AxeBuilder from '@axe-core/playwright'
 import { test as base, expect, type Page } from '@playwright/test'
+import { featuredVariation, forms } from '../../src/art/catalog'
 
 const test = base.extend({
   page: async ({ page }, use) => {
@@ -108,8 +109,13 @@ test('index combines filters, keeps the selected collection and restores bookmar
   await search.fill('#F9C1CE')
   await button(page, 'Three colours').click()
   await expect(results).toHaveCount(2)
+  await button(page, 'Swatches').click()
+  await expect(results.locator('.bands')).toHaveCount(2)
+  await button(page, 'Art').click()
+  await expect(results.locator('svg.art')).toHaveCount(2)
   await button(page, /^Open combination 227/).click()
   await palette(page, 227)
+  expect(Number(new URL(page.url()).searchParams.get('art'))).toBe(featuredVariation(227))
   await button(page, 'Next page').click()
   await palette(page, 176)
   await index.click()
@@ -161,14 +167,46 @@ test('Remix redraws the composition and preserves its source swatches', async ({
   await expect.poll(() => art.innerHTML()).not.toBe(before)
   await palette(page, 344)
   await expect(swatches).toHaveText(labels)
-  const ink = await art.locator('[fill]').evaluateAll((shapes) =>
-    shapes.map((shape) => shape.getAttribute('fill')?.toLowerCase()),
-  )
+  const ink = await art
+    .locator('[fill]')
+    .evaluateAll((shapes) => shapes.map((shape) => shape.getAttribute('fill')?.toLowerCase()))
   expect(new Set(ink)).toEqual(new Set(['#fdc57e', '#1c4286', '#a36aa5', '#111314']))
 })
 
+test('the motion gallery selects a study by keyboard and preserves it on reload', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('?palette=344')
+  const motions = button(page, /^Motions/)
+  const gallery = page.getByRole('dialog', { name: 'Motion studies' })
+  const art = button(page, /^Look closer/i).locator('svg.art')
+  const original = await art.innerHTML()
+  const swatches = await button(page, /^Inspect /).allTextContents()
+
+  await motions.press('Enter')
+  await expect(gallery.locator('.motion-grid .preview')).toHaveCount(24)
+  // This legacy link opened Tide before the expanded catalogue.
+  await expect(button(page, 'Tide')).toHaveAttribute('aria-current', 'true')
+  await button(page, forms[23]).press('Space')
+  await expect(gallery).toBeHidden()
+  await expect(motions).toBeFocused()
+  await expect(page).toHaveURL((url) => url.searchParams.get('art') === '23')
+  await palette(page, 344)
+  await expect(button(page, /^Inspect /)).toHaveText(swatches)
+  await expect.poll(() => art.innerHTML()).not.toBe(original)
+
+  await page.reload()
+  await motions.press('Enter')
+  await expect(button(page, forms[23])).toHaveAttribute('aria-current', 'true')
+  await page.keyboard.press('Escape')
+  await expect(motions).toBeFocused()
+})
+
 test('the opening page fits common laptop, desktop, and phone viewports', async ({ page }) => {
-  for (const [width, height] of [[1440, 900], [1280, 720], [390, 844]]) {
+  for (const [width, height] of [
+    [1440, 900],
+    [1280, 720],
+    [390, 844],
+  ]) {
     await page.setViewportSize({ width, height })
     await page.goto('./')
     await expect(button(page, /^Inspect Hermosa Pink/i)).toBeVisible()
@@ -254,7 +292,10 @@ async function checkReflow(page: Page) {
 test.describe('touch and reflow', () => {
   test.use({ hasTouch: true, viewport: { width: 320, height: 568 } })
 
-  test('first tap opens a quartet on a narrow page and a rotated sheet', async ({ page }) => {
+  test('first tap opens a quartet on a narrow page and a rotated sheet', async ({
+    page,
+    browserName,
+  }) => {
     await page.goto('?palette=348')
     const art = button(page, /^Look closer/i)
     await expect(art).toBeVisible()
@@ -271,8 +312,29 @@ test.describe('touch and reflow', () => {
     await button(page, 'Close').tap()
     await page.addStyleTag({ content: 'html {font-size: 200% !important}' })
     await checkReflow(page)
+    await button(page, /^Motions/).tap()
+    await checkReflow(page)
+    await button(page, 'Close').tap()
     await button(page, 'Index').tap()
     await checkReflow(page)
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toBeHidden()
+    await page.setViewportSize({ width: 320, height: 568 })
+    const next = button(page, 'Next page')
+    await button(page, 'Previous page').focus()
+    await page.keyboard.press('Tab')
+    if (
+      browserName === 'webkit' &&
+      process.platform === 'darwin' &&
+      (await page.evaluate(() => document.activeElement === document.body))
+    ) {
+      await button(page, 'Previous page').focus()
+      await page.keyboard.press('Alt+Tab')
+    }
+    await expect(next).toBeFocused()
+    await page.keyboard.press('Enter')
+    await palette(page, 1)
+    await expect(next).toBeInViewport()
   })
 })
 
@@ -298,7 +360,40 @@ test('axe checks the spread and each modal surface', async ({ page }) => {
   await expect(button(page, /^Open combination /)).toHaveCount(3)
   await audit()
   await page.keyboard.press('Escape')
+  await button(page, /^Motions/).click()
+  await expect(page.getByRole('dialog', { name: 'Motion studies' })).toBeVisible()
+  await audit()
+  await page.keyboard.press('Escape')
   await button(page, 'About').click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await audit()
+})
+
+test('every study moves, settles and respects reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('?palette=179')
+  const svg = page.locator('.plate svg.art')
+  const seen = new Set<number>()
+  for (let step = 0; step < forms.length; step++) {
+    const variation = Number(new URL(page.url()).searchParams.get('art'))
+    seen.add(variation)
+    const moved = await svg.evaluate((el) => {
+      const animation = el.getAnimations().find((a) => a instanceof CSSAnimation)
+      if (!animation) return false
+      const pose = () =>
+        Array.from(el.querySelectorAll('.contour'), (g) => getComputedStyle(g).transform).join('|')
+      animation.currentTime = 80
+      const start = pose()
+      animation.finish()
+      return pose() !== start
+    })
+    expect(moved, 'art=' + variation).toBe(true)
+    await button(page, 'Remix').press('Enter')
+    await expect(page).toHaveURL((url) => Number(url.searchParams.get('art')) !== variation)
+  }
+  expect(seen.size).toBe(forms.length)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(svg).toHaveCSS('animation-name', 'none')
+  await button(page, 'Remix').press('Enter')
+  await expect(svg.locator('.contour').first()).toHaveCSS('transform', 'none')
 })
