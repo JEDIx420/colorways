@@ -165,8 +165,13 @@ export function App() {
       <div className="wrap">
         <header>
           <div className="identity">
-            <div className="wordmark">
-              colorways<span>.</span>
+            <div className="identity-copy">
+              <div className="wordmark">
+                colorways<span>.</span>
+              </div>
+              <a className="creator-support" href="https://buymeacoffee.com/jayanand" target="_blank" rel="noopener noreferrer">
+                Buy me a coffee <Icon name="out" />
+              </a>
             </div>
             <button
               className="ribbon"
