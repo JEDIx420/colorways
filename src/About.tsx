@@ -41,6 +41,11 @@ export function About() {
         Set in <a href="fonts/newsreader-OFL.txt">Newsreader</a> and{' '}
         <a href="fonts/inter-OFL.txt">Inter</a>, under the SIL Open Font License.
       </p>
+      <p>
+        <a className="creator-support" href="https://buymeacoffee.com/jayanand" target="_blank" rel="noopener noreferrer">
+          Buy me a coffee <span aria-hidden="true">↗</span>
+        </a>
+      </p>
     </article>
   )
 }

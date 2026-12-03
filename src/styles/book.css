@@ -202,6 +202,53 @@ header nav {
 .wordmark span {
   color: var(--accent);
 }
+.identity-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.creator-support {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  min-height: 44px;
+  padding: 0 0.7rem;
+  border: 1px solid var(--red);
+  border-radius: 3px;
+  color: var(--red);
+  background: var(--paper);
+  font: 500 0.875rem/1.35 var(--sans);
+  text-decoration: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.identity-copy .creator-support {
+  margin-top: 0.3rem;
+}
+@media (min-width: 900px) and (max-height: 880px) {
+  .identity-copy {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.65rem;
+  }
+  .identity-copy .wordmark {
+    font-size: clamp(1.6rem, 2.8cqi, 2.25rem);
+  }
+  .identity-copy .creator-support {
+    margin-top: 0;
+  }
+}
+.creator-support .icon {
+  width: 0.95em;
+  height: 0.95em;
+}
+@media (hover: hover) and (pointer: fine) {
+  .creator-support:hover {
+    color: var(--paper);
+    background: var(--red);
+  }
+}
 header button,
 .remix,
 .surprise,
@@ -761,6 +808,15 @@ code {
   }
 }
 @container (max-width:49rem) {
+  .identity-copy {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 0.8rem;
+  }
+  .identity-copy .creator-support {
+    margin-top: 0;
+  }
   header,
   main {
     --pad: clamp(16px, 5.5cqi, 42px);
