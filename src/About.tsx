@@ -27,6 +27,10 @@ export function About() {
         compare colours side by side. Copy link keeps the composition you chose. Bookmarks stay in this
         browser.
       </p>
+      <p>
+        Tap the Colorways logo to replay the cover and return to your place. Choose Light or Dark in
+        the header, or leave it on System to follow your device. The palette colours stay the same.
+      </p>
       <h3>Sources &amp; credits</h3>
       <p>
         Dain M. Blodorn Kim digitised the colours. Matt DesLauriers corrected the data and converted the

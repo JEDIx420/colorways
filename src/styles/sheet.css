@@ -13,8 +13,8 @@ html:has(dialog[open]) {
   background: var(--paper);
   color: var(--ink);
   box-shadow:
-    0 6px 3px -2px #bfaf91,
-    0 16px 55px #07111a2e;
+    0 6px 3px -2px light-dark(#bfaf91, #4b4e4d),
+    0 16px 55px light-dark(#07111a2e, #0009);
   opacity: 0;
   transition:
     opacity var(--touch),
@@ -37,6 +37,7 @@ html:has(dialog[open]) {
 }
 .sheet[open]::backdrop {
   background: #13212b90;
+  background: light-dark(#13212b90, #05080ab8);
 }
 @starting-style {
   .sheet[open] {
@@ -128,7 +129,7 @@ h3 {
   letter-spacing: 0;
 }
 .choices [aria-pressed='true'] {
-  background: #efeadd;
+  background: var(--selection);
   border-bottom: 2px solid;
   font-style: italic;
 }
@@ -156,14 +157,6 @@ h3 {
 }
 .lede {
   font: 400 1.38rem var(--serif);
-}
-.sheet select {
-  min-height: 44px;
-  background: transparent;
-  padding: 0 0.6rem;
-  border: 1px solid;
-  margin: 0.5rem;
-  max-width: 100%;
 }
 @media (hover: hover) and (pointer: fine) {
   .action:hover,

@@ -34,6 +34,10 @@
   width: min(94%, 60svh, 510px);
   max-height: 37%;
 }
+.opening-title path {
+  transform: rotate(calc(-10deg * var(--sheet)));
+  forced-color-adjust: none;
+}
 .opening-title .wordmark {
   margin-block: min(1.2svh, 12px) min(4svh, 38px);
   font-size: min(18cqi, 13svh, 112px);
@@ -81,15 +85,21 @@
     padding: 12px;
   }
 }
+/* Leave room for the return control and its focus ring at high desktop zoom. */
+@media (max-height: 300px) {
+  .opening-title {
+    padding-bottom: calc(2rem + 12px);
+  }
+}
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   /* Let the selected artwork unfold after the cover has turned. */
   .wrap:has(.opening) .plate .live {
     animation-play-state: paused;
   }
-  .opening-page {
+  .opening[data-still='false'] .opening-page {
     animation: opening-page 3100ms both;
   }
-  .opening-page::after {
+  .opening[data-still='false'] .opening-page::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -97,11 +107,12 @@
     background: linear-gradient(95deg, #172e3b42, transparent 72%, #172e3b13);
     animation: opening-shade 590ms 2440ms ease-out both;
   }
-  .opening-title path {
+  .opening[data-still='false'] .opening-title path {
     animation: opening-fan 860ms cubic-bezier(0.34, 0.1, 0.2, 1) both;
     animation-delay: calc(45ms * var(--sheet) + 85ms * var(--side));
   }
-  .opening[data-playing='false'] *,
+  .opening[data-playing='false'] .opening-page,
+  .opening[data-playing='false'] .opening-title path,
   .opening[data-playing='false'] .opening-page::after {
     animation-play-state: paused;
   }

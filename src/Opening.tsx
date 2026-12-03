@@ -23,7 +23,9 @@ export function shouldOpen() {
   }
 }
 
-export function Opening({ finish }: { finish: () => void }) {
+export function Opening({ replay, finish }: { replay: boolean; finish: () => void }) {
+  // An explicit request still opens the title page without motion or a timer.
+  const [still] = useState(() => replay && matchMedia(skip).matches)
   const [playing, setPlaying] = useState(false)
 
   useLayoutEffect(() => {
@@ -34,12 +36,13 @@ export function Opening({ finish }: { finish: () => void }) {
 
     function sync() {
       clearTimeout(timer)
+      if (still) return
       if (motion.matches) return finish()
       // A link opened in a background tab should wait for its reader.
       setPlaying(!document.hidden)
       if (document.hidden) return
       try {
-        sessionStorage.setItem(key, '1')
+        if (!replay) sessionStorage.setItem(key, '1')
       } catch {
         // The opening and the book still work without storage.
       }
@@ -65,12 +68,13 @@ export function Opening({ finish }: { finish: () => void }) {
       controller.abort()
       clearTimeout(timer)
     }
-  }, [finish])
+  }, [finish, replay, still])
 
   return (
     <div
       className="opening"
       data-playing={playing}
+      data-still={still}
       onAnimationEnd={(e) => {
         if (e.animationName === 'opening-page') finish()
       }}
@@ -97,9 +101,14 @@ export function Opening({ finish }: { finish: () => void }) {
           <span>Inspired by Sanzo Wada’s</span>
           <i>A Dictionary of Color Combinations</i>
         </div>
-        <button className="opening-skip" aria-label="Skip opening" onClick={finish}>
+        <button
+          className="opening-skip"
+          autoFocus={replay}
+          aria-label={still ? 'Return to book' : 'Skip opening'}
+          onClick={finish}
+        >
           <span>
-            Skip <Arrow />
+            {still ? 'Return to book' : 'Skip'} <Arrow />
           </span>
         </button>
       </div>

@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
+const replay = (page: Page) => page.getByRole('button', { name: 'colorways. Replay opening' })
+
 // Check immediately after mounting, before an unintended opening could play to completion.
 async function expectNoOpening(page: Page) {
   await page.locator('.opening, .book').first().waitFor({ state: 'attached' })
@@ -74,6 +76,33 @@ test('reduced motion opens a deep link immediately', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'Motion studies' })).toBeVisible({ timeout: 1000 })
 })
 
+test('keyboard replay restores the logo focus and keeps the selected palette, motion and history', async ({
+  page,
+}) => {
+  await page.goto('?palette=344&art=22')
+  const opening = page.locator('.opening')
+  await expect(opening).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(opening).toBeHidden()
+  const locationState = () =>
+    page.evaluate(() => ({ url: location.href, length: history.length, state: history.state }))
+  const before = await locationState()
+
+  await replay(page).focus()
+  for (const key of ['Enter', 'Space']) {
+    await page.keyboard.press(key)
+    await expect(page.getByRole('button', { name: 'Skip opening' })).toBeVisible()
+    if (key === 'Enter') await page.keyboard.press('Escape')
+    await expect(opening).toBeHidden({ timeout: key === 'Enter' ? 1000 : 6000 })
+    await expect(replay(page)).toBeFocused()
+    await expect(page.getByRole('article', { name: 'Combination 344' })).toBeVisible()
+    await expect(page.locator('.motion-link')).toContainText('Portal')
+    expect(await locationState()).toEqual(before)
+  }
+  await page.reload()
+  await expectNoOpening(page)
+})
+
 test.describe('phone opening', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
 
@@ -86,6 +115,31 @@ test.describe('phone opening', () => {
     await expect(page.getByRole('article', { name: 'Combination 227' })).toBeVisible()
     await expect(page.getByRole('dialog')).toBeHidden()
   })
+
+  for (const mode of ['reduced motion', 'forced colours'] as const) {
+    test(`manual replay with ${mode} holds the open fan until dismissed`, async ({ page }) => {
+      await page.emulateMedia(
+        mode === 'reduced motion' ? { reducedMotion: 'reduce' } : { forcedColors: 'active' },
+      )
+      await page.clock.install()
+      await page.goto('?palette=227&art=19')
+      await expectNoOpening(page)
+      await replay(page).tap()
+      const leave = page.getByRole('button', { name: 'Return to book' })
+      await expect(leave).toBeVisible()
+      await expect(page.locator('.opening-page')).toHaveCSS('animation-name', 'none')
+      const fan = await page.locator('.opening-title svg g').first().boundingBox()
+      expect(fan!.height).toBeGreaterThan(fan!.width / 2)
+      await page.clock.fastForward(6000)
+      await expect(leave).toBeVisible()
+      if (mode === 'reduced motion') await leave.tap()
+      else await page.keyboard.press('Escape')
+      await expect(page.locator('.opening')).toBeHidden()
+      await expect(replay(page)).toBeFocused()
+      await expect(page.getByRole('article', { name: 'Combination 227' })).toBeVisible()
+      await expect(page.locator('.motion-link')).toContainText('Drum')
+    })
+  }
 })
 
 test('a background tab waits for visibility and responds to motion changes', async ({ page }) => {

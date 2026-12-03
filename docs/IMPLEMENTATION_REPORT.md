@@ -2,6 +2,23 @@
 
 [Open the Living Book](https://jedix420.github.io/colorways/) · [Remix of 344](https://jedix420.github.io/colorways/?palette=344&art=5) · [Black specimen](https://jedix420.github.io/colorways/?palette=344&view=detail&color=159) · [Publishing history](https://github.com/JEDIx420/colorways/actions/workflows/pages.yml)
 
+## Logo replay and appearance · 4 December 2026
+
+[Desktop in light](screens/appearance/1440-light.png) · [Desktop in dark](screens/appearance/1440-dark.png) · [Dark index](screens/appearance/1440-index.png) · [Still cover](screens/appearance/1440-cover.png) · [Tablet](screens/appearance/768-dark.png) · [Phone](screens/appearance/390-dark.png) · [Replay recording](screens/appearance/replay.mp4) · [Run locally](../README.md#run-locally)
+
+Click, tap or keyboard-activate the wordmark to replay the cover. The book stays mounted and the address and navigation history stay unchanged. Focus returns to the wordmark. Automatic playback is still once per tab session. With reduced motion or forced colours, manual replay shows a still, fully opened fan with a Return to book control.
+
+The header offers System, Light and Dark on desktop and mobile. The choice applies to the desk, paper, cover, dialogs and browser controls. Dark uses charcoal paper, warm text and coral accents. The original palette inks remain untouched. Saved Paper and Night preferences map to Light and Dark. The page reads the saved scheme before the app loads and listens for changes from other tabs. With blocked storage, manual choices last until reload.
+
+Consulted the Modern Web Guidance 1.0.3 CLI on Node 22, retrieving `dark-mode-toggle`, `dark-mode`, `motion` and `natural-interactions`. The native select updates the colour scheme in the document head. Vite compiles the light and dark colour pairs into CSS custom properties and media queries.
+
+### Desktop and browser verification
+
+- Source checksums and memberships, strict TypeScript, production build, 12 unit tests and 79 Playwright checks passed. Tests include changing the system preference mid-session, explicit overrides, tab sync, reload before the app bundle arrives, preserved bookmarks and ink values, keyboard and touch replay, still covers and unchanged URLs.
+- Inspected desktop at 1440×900, 1280×720 and 1024×768, tablet at 768×1024 and phones at 390×844 and 320×568. Chrome 158 keyboard type-ahead selected all three modes. At 400% native zoom, the return control originally overlapped the credit. Reserved space at short viewport heights and verified clear focus at 100%, 200% and 400%.
+- Axe reported no WCAG A/AA violations in the dark book, selected specimen, cover, index, motion gallery and About. Desktop checks used Chrome or Chromium, Firefox 159 and WebKit 27.2. Phone and tablet testing used emulation. Physical devices, screen-reader speech and arrow keys inside the macOS native popup remain unverified.
+- A local Chrome trace at 4× CPU slowdown measured first-view LCP of 284 ms and CLS of 0.00387. The JS and CSS bundles are 102.36 kB and 8.52 kB gzip. Field performance remains unmeasured.
+
 ## The first visit · 3 December 2026
 
 [Desktop cover](screens/opening/desktop.png) · [Tablet](screens/opening/tablet.png) · [Phone](screens/opening/phone.png) · [Opening in motion](screens/opening/first-look.mp4) · [Local preview](../README.md#run-locally)

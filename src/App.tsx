@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { forms, formIndex, nextVariation, featuredVariation } from './art/catalog'
 import { Gallery } from './Gallery'
 import { Book } from './Book'
+import { AppearancePicker, appearanceLabels } from './AppearancePicker'
 import { Opening, shouldOpen } from './Opening'
 import { About } from './About'
 import { Detail } from './Detail'
@@ -9,7 +10,15 @@ import { Index } from './Index'
 import { Icon, Arrow } from './Icon'
 import { Modal } from './Modal'
 import { emptyFilters, filterPalettes, getPalette, number, palettes, today, type Filters } from './data'
-import { query, readPrefs, readRoute, writePrefs, type Appearance, type Route } from './lib/state'
+import {
+  preferencesKey,
+  query,
+  readPrefs,
+  readRoute,
+  writePrefs,
+  type Appearance,
+  type Route,
+} from './lib/state'
 
 type Page = Route & { collection: Filters; direction: number }
 function current(): Page {
@@ -29,7 +38,24 @@ export function App() {
   const [bands, setBands] = useState(false)
   const [session, setSession] = useState(0)
   const { id, view, color, art = 0 } = page
-  const [opening, setOpening] = useState(shouldOpen)
+  const [opening, setOpening] = useState<'first' | 'replay' | false>(() =>
+    shouldOpen() ? 'first' : false,
+  )
+  const replayButton = useRef<HTMLButtonElement | null>(null)
+  useLayoutEffect(() => {
+    if (!opening && replayButton.current) {
+      replayButton.current.focus({ preventScroll: true })
+      replayButton.current = null
+    }
+  }, [opening])
+
+  useEffect(() => {
+    function sync(e: StorageEvent) {
+      if (e.key === preferencesKey || e.key === null) setPrefs(readPrefs())
+    }
+    window.addEventListener('storage', sync)
+    return () => window.removeEventListener('storage', sync)
+  }, [])
   const finish = useCallback(() => setOpening(false), [])
   const { saved, appearance, warning } = prefs
   const requested = new URLSearchParams(location.search).get('palette')
@@ -149,27 +175,39 @@ export function App() {
   function theme(next: Appearance) {
     const warning = writePrefs(saved, next)
     setPrefs({ saved, appearance: next, warning })
-    say(next + ' appearance. ' + warning)
+    say(appearanceLabels[next] + ' appearance. ' + warning)
   }
 
   return (
     <div
       className="desk"
-      data-appearance={appearance}
       onClickCapture={(e) => {
         // Safari does not focus buttons on pointer activation. Give the dialog a return target.
         if (e.target instanceof Element) e.target.closest('button')?.focus({ preventScroll: true })
       }}
     >
       <div className="wrap">
-        {opening && <Opening finish={finish} />}
-        <header inert={opening}>
+        {opening && <Opening replay={opening === 'replay'} finish={finish} />}
+        <header inert={!!opening}>
           <div className="identity">
             <div className="identity-copy">
-              <div className="wordmark">
+              <button
+                className="wordmark"
+                title="Replay opening"
+                aria-label="colorways. Replay opening"
+                onClick={(event) => {
+                  replayButton.current = event.currentTarget
+                  setOpening('replay')
+                }}
+              >
                 colorways<span>.</span>
-              </div>
-              <a className="creator-support" href="https://buymeacoffee.com/jayanand" target="_blank" rel="noopener noreferrer">
+              </button>
+              <a
+                className="creator-support"
+                href="https://buymeacoffee.com/jayanand"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 Buy me a coffee <Icon name="out" />
               </a>
             </div>
@@ -211,32 +249,13 @@ export function App() {
               <Icon name="about" />
               <span className="extra">About</span>
             </button>
-            <button
-              className="theme"
-              title="Switch paper / night"
-              aria-label="Switch paper and night appearance"
-              onClick={() =>
-                theme(
-                  appearance === 'night' ||
-                    (appearance === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
-                    ? 'paper'
-                    : 'night',
-                )
-              }
-            >
-              <span className="to-paper">
-                <Icon name="sun" />
-              </span>
-              <span className="to-night">
-                <Icon name="moon" />
-              </span>
-            </button>
+            <AppearancePicker appearance={appearance} change={theme} />
           </nav>
         </header>
         {unknown && <p className="warning">Unknown combination. Opened 176 instead.</p>}
         {warning && <p className="warning">{warning}</p>}
         <main
-          inert={opening}
+          inert={!!opening}
           onKeyDown={(e) => {
             if (
               view ||
@@ -379,14 +398,6 @@ export function App() {
         {view === 'about' && (
           <>
             <About />
-            <label>
-              Desk appearance{' '}
-              <select value={appearance} onChange={(e) => theme(e.target.value as Appearance)}>
-                <option value="system">System</option>
-                <option value="paper">Paper</option>
-                <option value="night">Night</option>
-              </select>
-            </label>
             {warning && <p>{warning}</p>}
           </>
         )}
