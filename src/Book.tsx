@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { entry, label, number, type Palette } from './data'
-import { Opening } from './Opening'
 import { forms, formIndex } from './art/catalog'
 import { Art } from './Art'
 import { Icon } from './Icon'
@@ -11,23 +10,11 @@ interface Props {
   variation: number
   motions: () => void
   remix: () => void
-  opening: boolean
-  finish: () => void
   detail: (color: number) => void
   direction: number
 }
 
-export function Book({
-  palette,
-  variation,
-  replay,
-  remix,
-  motions,
-  opening,
-  finish,
-  detail,
-  direction,
-}: Props) {
+export function Book({ palette, variation, replay, remix, motions, detail, direction }: Props) {
   const { title, italic, note, curated } = entry(palette)
   const pos = title.indexOf(italic)
   const count = palette.colors.length
@@ -91,7 +78,6 @@ export function Book({
                 key={variation + '-' + replay}
                 live
               />
-              {opening && <Opening finish={finish} />}
             </span>
           </button>
         </div>
