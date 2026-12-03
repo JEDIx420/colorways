@@ -1,81 +1,58 @@
 # Colorways — The Living Book
 
-An interactive colour book inspired by **Sanzo Wada's _A Dictionary of Color Combinations_**. The selected direction is an editorial, tactile book: generous typography, paper, a quiet spine, original geometric compositions, and a little discovery on every page.
+Explore 348 combinations of 159 named colours from Sanzo Wada’s *A Dictionary of Color Combinations*. Open a composition or swatch to inspect its colours, turn through the book, or choose a collection from the index. The artwork and field notes are original Colorways interpretations.
 
-**Status:** implementation-ready brief and reference materials. The production application has not been built yet. The owner selected **The Living Book** and requested subtle hover animation plus a more expressive click/tap experience before a visitor explores a palette.
+Colorways is a static React and TypeScript application built with Vite. The data and fonts are served locally. Bookmarks stay in the current browser. No account, API key or backend is required.
 
-## Start here
+## Run locally
 
-The implementation agent should read these in order:
-
-1. [Repository instructions](AGENTS.md).
-2. [Complete execution prompt](docs/BUILD_PROMPT.md) — the product, design, interaction, architecture, implementation and delivery contract.
-3. [Current web guidance](docs/WEB_STANDARDS.md) — primary-source standards, compatibility and accessibility requirements.
-4. [Acceptance checklist](docs/ACCEPTANCE_CHECKLIST.md).
-5. [Selected visual reference](references/living-book/README.md), then open [the standalone book sample](references/living-book/index.html) locally.
-6. [Palette data and provenance](references/data/README.md).
-
-The reference is a working four-palette visual study. The finished product must use all **348 combinations and 159 named colours**, be comfortable on phones/tablets/desktops, and implement the richer interactions described in the execution prompt. The reference's tiny prototype labels and restrained page wobble are not the production quality ceiling.
-
-## Start from an empty folder on a laptop
-
-Give your coding agent the [short kickoff prompt](docs/KICKOFF_PROMPT.md). It should clone and set up the project itself.
-
-The agent should first check Git, a currently supported Node LTS and its package manager. The supplied reference validator uses Python 3 with no third-party packages; `python3`, a verified Python 3 `python`, or Windows `py -3` can run it. If Python is unavailable, the build brief provides a Node-based validation route so that an optional local runtime does not block implementation.
-
-If the current directory is truly empty, the clone command is:
+Use Git, Node.js 22.23.1 with npm, and Python 3 for the reference validator. Clone into a new folder.
 
 ```sh
-git clone https://github.com/JEDIx420/colorways.git .
-git switch -c feat/living-book
+git clone https://github.com/JEDIx420/colorways.git
+cd colorways
 ```
 
-If the directory contains other work, clone into a new `colorways` subdirectory instead. If already inside this repository, inspect the working tree and continue there. Never erase a folder to make a clone succeed.
-
-There is deliberately no `package.json` yet. The agent must scaffold the actual app **around these files**, preserving the references and instructions. The implementation prompt recommends Vite, React, strict TypeScript, native CSS and browser APIs, a supported Node LTS pinned at setup, and a committed dependency lockfile.
-
-## Reference materials included
-
-| Material | Purpose |
-| --- | --- |
-| `references/living-book/index.html` | Selected art direction and four working spread examples; opens directly in a browser |
-| `references/data/sanzo-wada-palettes.json` | Application-ready colours, HEX/RGB values, numbered palettes and memberships |
-| `references/data/wada-colors.original.json` | Byte-preserved upstream dataset, including original CMYK/Lab fields |
-| `references/data/provenance.json` | Sources, hashes, counts, transformations and limitations |
-| `references/data/LICENSE-MIT.txt` | Upstream digital dataset licence notice |
-| `scripts/validate_palette_data.py` | Standard-library validation of integrity and source-to-normalized consistency |
-
-Validate the supplied data from the repository root:
+To review the implementation before it merges, run `git switch feat/living-book`. With nvm, run `nvm install` and `nvm use` to select the version pinned in [.nvmrc](.nvmrc).
 
 ```sh
-python3 scripts/validate_palette_data.py
+npm ci
+npm run dev
 ```
 
-Palette membership is complete: **120 pairs, 120 trios and 108 four-colour combinations**. Colour IDs in the normalized file are application identifiers, not printed page numbers. On-screen colours are digital approximations; the source does not establish original printed placement or area ratios.
+Open [the book](http://localhost:5173/colorways/) or use the URL printed by Vite if the port is busy. The default spread is combination 176. [This direct link](http://localhost:5173/colorways/?palette=176&view=detail&color=1) opens its colour specimen.
 
-The original JSON intentionally has no trailing newline. Do not format the archival data; its exact bytes are checksummed. `.prettierignore` protects these references from routine formatting, and `.gitattributes` prevents Git checkout newline conversion for the immutable snapshots and licence notice.
+## Verify and build
 
-## Product direction
+```sh
+npm run check:data
+npm run typecheck
+npm test
+npm run build
+npx playwright install chromium firefox webkit
+npm run test:e2e
+```
 
-- **Read:** an open spread, one numbered combination at a time, with a concise original field note and artwork.
-- **Touch:** fine-pointer hover lifts the artwork slightly; click/tap opens a deliberate “Look closer” view. Keyboard and reduced-motion paths remain complete.
-- **Discover:** a visual index, palette-size filters, colour/name/number search, curated editorial entry points and a deterministic daily pick.
-- **Keep:** local bookmarks, shareable palette links, explicit code-copy actions and a small useful export.
-- **Learn:** brief, sourced Wada context and clearly identified Colorways interpretations.
+The data check uses Python’s standard library. If Python 3 is installed as `py` on Windows, use `py -3 scripts/validate_palette_data.py` instead. On Linux, Playwright may also need system libraries. Use `npx playwright install --with-deps chromium firefox webkit` to install them and the browser binaries.
 
-The application should remain a small, self-contained static experience. Runtime accounts, paid APIs, AI generation, image-upload analysis, a CMS and a backend are outside the first release.
+Browser tests start a local preview of `dist/`. To inspect the build yourself, run `npm run preview` and open [the production preview](http://localhost:4173/colorways/?palette=344). Keep the `/colorways/` prefix when serving the built files. Palette links use query parameters and need no route rewrites.
 
-## Delivery expectations
+See the [implementation report](docs/IMPLEMENTATION_REPORT.md) for screenshots, verification results and known limits.
 
-The next agent should complete the implementation, inspect real browser layouts, verify meaningful functionality, update the operating instructions, and push an implementation branch with a reviewable PR. Include GitHub Pages deployment configuration and base-path validation. Hosting activation/merge is a separate action unless the agent's user explicitly requests it. Do not report a public site as live until a deployment has succeeded and its actual URL is verified.
+## GitHub Pages
 
-The current repository commit supplies the brief and references only. Later implementation reports must distinguish what was tested, what was visually inspected, and anything blocked.
+[Checks](.github/workflows/checks.yml) runs on pull requests and pushes to `main`. Publishing is a separate manual step. Once changes have merged and the checks pass, choose **GitHub Actions** under **Settings → Pages → Build and deployment → Source**. Run [Publish to Pages](.github/workflows/pages.yml) from `main` in the Actions tab. The deployment job returns the site URL. Verify the initial spread and reload a direct palette link there.
 
-## Sources
+## Sources and credits
 
-- [Seigensha: A Dictionary of Color Combinations](https://en.seigensha.com/books/978-4-86152-247-5/).
-- [Seigensha: historical context in Volume 2](https://en.seigensha.com/books/978-4-86152-772-2/).
-- [Matt DesLauriers: digital dictionary](https://github.com/mattdesl/dictionary-of-colour-combinations).
-- [Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance), with implementation-specific primary references in [WEB_STANDARDS.md](docs/WEB_STANDARDS.md).
+- [Seigensha’s book page](https://en.seigensha.com/books/978-4-86152-247-5/) and [Volume 2 historical introduction](https://en.seigensha.com/books/978-4-86152-772-2/).
+- [Digital dictionary](https://github.com/mattdesl/dictionary-of-colour-combinations), originally compiled by Dain M. Blodorn Kim, with corrections and colour conversion by Matt DesLauriers. The [MIT notice](references/data/LICENSE-MIT.txt) covers the upstream digital dataset.
+- [Data documentation](references/data/README.md) and [provenance](references/data/provenance.json), including the SHA-256 checksums. Preserve the archival files byte for byte.
 
-The digital dataset's licence is included with the data. This repository preparation does not assign a new licence to unrelated publisher material or decide the future application's overall licence.
+The collection contains 120 pairs, 120 trios and 108 quartets. HEX and RGB values are digital approximations. The data identifies membership but does not establish the printed plates’ colour order or area proportions.
+
+## Design and development references
+
+- [Repository instructions](AGENTS.md), [kickoff prompt](docs/KICKOFF_PROMPT.md) and [implementation brief](docs/BUILD_PROMPT.md)
+- [Web standards](docs/WEB_STANDARDS.md), [Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance) and [acceptance checklist](docs/ACCEPTANCE_CHECKLIST.md)
+- [Living Book design reference](references/living-book/README.md) and [standalone four-palette study](references/living-book/index.html)

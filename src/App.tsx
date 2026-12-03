@@ -1,0 +1,305 @@
+import { useEffect, useState } from 'react'
+import { Book } from './Book'
+import { About } from './About'
+import { Detail } from './Detail'
+import { Index } from './Index'
+import { Icon, Arrow } from './Icon'
+import { Modal } from './Modal'
+import { emptyFilters, filterPalettes, getPalette, number, palettes, today, type Filters } from './data'
+import { query, readPrefs, readRoute, writePrefs, type Appearance, type Route } from './lib/state'
+
+type Page = Route & { collection: Filters; direction: number }
+function current(): Page {
+  return {
+    ...readRoute(location.search),
+    collection: history.state?.collection ?? emptyFilters,
+    direction: 0,
+  }
+}
+
+export function App() {
+  const [page, setPage] = useState(current)
+  const [prefs, setPrefs] = useState(readPrefs)
+  const [filters, setFilters] = useState((history.state?.draft as Filters) ?? page.collection)
+  const [notice, say] = useState('')
+  const [session, setSession] = useState(0)
+  const { id, view, color } = page
+  const { saved, appearance, warning } = prefs
+  const requested = new URLSearchParams(location.search).get('palette')
+  const unknown = requested !== null && (!/^\d+$/.test(requested) || Number(requested) !== id)
+  const palette = getPalette(id)
+  const matched = filterPalettes(page.collection, saved)
+  // A removed bookmark or an old history entry must never strand the reader.
+  const valid = matched.includes(palette)
+  const collection = valid ? page.collection : emptyFilters
+  const list = valid ? matched : palettes
+  const position = list.indexOf(palette)
+  const progress = list.length < 2 ? 50 : (position / (list.length - 1)) * 100
+
+  useEffect(() => {
+    function restore() {
+      const restored = current()
+      setPage(restored)
+      if (restored.view) setSession((n) => n + 1)
+      if (restored.id !== id) setFilters(history.state?.draft ?? restored.collection)
+      say(restored.id === id ? '' : 'Combination ' + number(restored.id))
+    }
+    window.addEventListener('popstate', restore)
+    return () => window.removeEventListener('popstate', restore)
+  }, [id])
+
+  function go(next: Page, replace = false, draft = filters) {
+    const overBook = Boolean(next.view && (replace ? history.state?.overBook : !view))
+    history[replace ? 'replaceState' : 'pushState'](
+      { overBook, collection: next.collection, draft },
+      '',
+      query(next),
+    )
+    if (next.view && next.view !== view) setSession((n) => n + 1)
+    setPage(next)
+    setFilters(draft)
+    say('')
+  }
+
+  function open(viewName: Route['view'], member = 0, draft = filters) {
+    go({ ...page, view: viewName, color: member }, Boolean(view), draft)
+  }
+
+  function close() {
+    if (!view) return
+    if (history.state?.overBook) {
+      history.replaceState({ ...history.state, draft: filters }, '')
+      history.back()
+    } else go({ ...page, view: '', color: 0 }, true)
+  }
+
+  function select(next: number, group: Filters, direction = 1, daily = false) {
+    go({ id: next, view: '', color: 0, collection: group, direction }, Boolean(view), group)
+    say((daily ? 'Today’s palette. ' : '') + 'Combination ' + number(next))
+    if (view || matchMedia('(max-width:899px) and (min-height:500px)').matches) window.scrollTo(0, 0)
+  }
+
+  function turn(step: number) {
+    if (list.length > 1) {
+      select(list[(position + step + list.length) % list.length].id, collection, step)
+    }
+  }
+
+  function bookmark() {
+    const update = new Set(saved)
+    const removing = update.delete(id)
+    if (!removing) update.add(id)
+    const warning = writePrefs(update, appearance)
+    setPrefs({ saved: update, appearance, warning })
+    const reset = removing && collection.saved
+    if (reset) go({ ...page, collection: emptyFilters }, true)
+    say(
+      [
+        removing ? 'Bookmark removed.' : 'Bookmarked.',
+        warning,
+        reset ? 'Reading all combinations.' : '',
+      ].join(' '),
+    )
+  }
+
+  function theme(next: Appearance) {
+    const warning = writePrefs(saved, next)
+    setPrefs({ saved, appearance: next, warning })
+    say(next + ' appearance. ' + warning)
+  }
+
+  return (
+    <div
+      className="desk"
+      data-appearance={appearance}
+      onClickCapture={(e) => {
+        // Safari does not focus buttons on pointer activation. Give the dialog a return target.
+        if (e.target instanceof Element) e.target.closest('button')?.focus({ preventScroll: true })
+      }}
+    >
+      <div className="wrap">
+        <header>
+          <div className="wordmark">
+            colorways<span>.</span>
+          </div>
+          <nav aria-label="Discover">
+            <button className="named" onClick={() => open('index')} aria-label="Index">
+              <Icon name="index" />
+              Index
+            </button>
+            <button
+              className="named"
+              onClick={() => select(today(new Date()), emptyFilters, 1, true)}
+              aria-label="Today’s palette"
+              aria-current={id === today(new Date()) || undefined}
+            >
+              <Icon name="today" />
+              Today<span className="extra">’s palette</span>
+            </button>
+            <button
+              onClick={() => open('index', 0, { ...emptyFilters, saved: true })}
+              aria-label={saved.size ? 'Bookmarks ' + saved.size : 'Bookmarks'}
+            >
+              <Icon name="save" filled={!!saved.size} />
+              <span className="extra">Bookmarks</span>{' '}
+              {saved.size > 0 && <span className="tally">{saved.size}</span>}
+            </button>
+            <button
+              className="theme"
+              title="Switch paper / night"
+              aria-label="Switch paper and night appearance"
+              onClick={() =>
+                theme(
+                  appearance === 'night' ||
+                    (appearance === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+                    ? 'paper'
+                    : 'night',
+                )
+              }
+            >
+              <span className="to-paper">
+                <Icon name="sun" />
+              </span>
+              <span className="to-night">
+                <Icon name="moon" />
+              </span>
+            </button>
+          </nav>
+        </header>
+        {unknown && <p className="warning">Unknown combination. Opened 176 instead.</p>}
+        {warning && <p className="warning">{warning}</p>}
+        <main
+          onKeyDown={(e) => {
+            if (
+              view ||
+              e.repeat ||
+              e.altKey ||
+              e.ctrlKey ||
+              e.metaKey ||
+              e.shiftKey ||
+              !window.getSelection()?.isCollapsed
+            )
+              return
+            const step = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0
+            if (!step || list.length === 1) return
+            e.preventDefault()
+            if ((e.target as Element).closest('.book')) {
+              e.currentTarget.querySelector<HTMLButtonElement>(step < 0 ? '.previous' : '.next')?.focus()
+            }
+            turn(step)
+          }}
+        >
+          <Book
+            key={id}
+            palette={palette}
+            saved={saved.has(id)}
+            bookmark={bookmark}
+            detail={(color) => open('detail', color)}
+            direction={page.direction}
+          />
+          <nav className="paging" aria-label="Turn pages">
+            <button
+              className="previous"
+              aria-label="Previous page"
+              disabled={list.length === 1}
+              onClick={() => turn(-1)}
+            >
+              <Arrow />
+              <span>Previous</span>
+            </button>
+            <div
+              className="position"
+              aria-label={`Position ${position + 1} of ${list.length}`}
+              role="group"
+            >
+              <span className="ruler" aria-hidden="true">
+                <i style={{ left: progress + '%' }} />
+              </span>
+              {position + 1}
+              <span>/</span>
+              {list.length}
+            </div>
+            <button
+              className="next"
+              aria-label="Next page"
+              disabled={list.length === 1}
+              onClick={() => turn(1)}
+            >
+              <span>Next page</span>
+              <Arrow />
+            </button>
+          </nav>
+          {list.length !== palettes.length && (
+            <div className="filtered">
+              {collection.group || (collection.saved ? 'Bookmarks' : 'Filtered index')}
+              <button onClick={() => select(id, emptyFilters)}>
+                Read all 348 <Icon name="out" />
+              </button>
+            </div>
+          )}
+          <div className="sr" role="status">
+            {!view && notice}
+          </div>
+        </main>
+        <footer>
+          <span>
+            After <i>A Dictionary of Color Combinations</i> by Sanzo Wada
+          </span>
+          <button onClick={() => open('about')} aria-label="About">
+            About <Icon name="out" />
+          </button>
+        </footer>
+      </div>
+      <Modal
+        view={view}
+        close={close}
+        message={notice}
+        title={
+          view === 'index'
+            ? 'Palette index'
+            : view === 'about'
+              ? 'About Colorways'
+              : 'Combination ' + number(id)
+        }
+      >
+        {view === 'index' && (
+          <Index
+            key={session}
+            filters={filters}
+            setFilters={setFilters}
+            saved={saved}
+            active={id}
+            warning={warning}
+            select={(id) => select(id, filters)}
+          />
+        )}
+        {view === 'detail' && (
+          <Detail
+            key={session}
+            palette={palette}
+            color={color}
+            choose={(color) => open('detail', color)}
+            related={(member) => open('index', 0, { ...emptyFilters, member })}
+            saved={saved.has(id)}
+            bookmark={bookmark}
+            warning={warning}
+          />
+        )}
+        {view === 'about' && (
+          <>
+            <About />
+            <label>
+              Desk appearance{' '}
+              <select value={appearance} onChange={(e) => theme(e.target.value as Appearance)}>
+                <option value="system">System</option>
+                <option value="paper">Paper</option>
+                <option value="night">Night</option>
+              </select>
+            </label>
+            {warning && <p>{warning}</p>}
+          </>
+        )}
+      </Modal>
+    </div>
+  )
+}

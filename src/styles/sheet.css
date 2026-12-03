@@ -1,0 +1,217 @@
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+.sheet {
+  width: min(96%, 1080px);
+  max-width: 96%;
+  max-height: 94vh;
+  max-height: 94dvh;
+  border: 0;
+  border-radius: 5px;
+  padding: clamp(18px, 3.3vw, 44px);
+  overscroll-behavior: contain;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow:
+    0 6px 3px -2px #bfaf91,
+    0 16px 55px #07111a2e;
+  opacity: 0;
+  transition:
+    opacity var(--touch),
+    display var(--touch) allow-discrete,
+    overlay var(--touch) allow-discrete;
+}
+.sheet[open] {
+  opacity: 1;
+}
+.sheet[inert],
+.sheet[inert]::backdrop {
+  pointer-events: none;
+}
+.sheet::backdrop {
+  background: #13212b00;
+  transition:
+    background-color 210ms,
+    display 210ms allow-discrete,
+    overlay 210ms allow-discrete;
+}
+.sheet[open]::backdrop {
+  background: #13212b90;
+}
+@starting-style {
+  .sheet[open] {
+    opacity: 0;
+  }
+  .sheet[open]::backdrop {
+    background: #13212b00;
+  }
+}
+.sheet.about {
+  width: min(96%, 670px);
+}
+.sheet.detail {
+  width: min(96%, 1230px);
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 1.25rem;
+}
+h2,
+h3 {
+  font: 420 clamp(1.7rem, 1rem + 2vw, 2.85rem)/1.05 var(--serif);
+  letter-spacing: -0.035em;
+  padding-top: 0.2em;
+}
+h3 {
+  font-size: 1.6rem;
+  margin: 1.15rem 0 0.45rem;
+}
+.close {
+  border-radius: 50%;
+  border: 1px solid var(--muted);
+  align-self: start;
+}
+.close .icon {
+  width: 20px;
+  height: 20px;
+}
+.specimen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(35%, 21rem);
+  gap: clamp(18px, 3vw, 42px);
+}
+.specimen-art.patch {
+  height: clamp(140px, 32vh, 360px);
+}
+.values,
+.tools,
+.values > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 1rem;
+}
+.values {
+  column-gap: 2rem;
+}
+.values code {
+  font-size: 1rem;
+}
+.action {
+  gap: 0.5em;
+  font-weight: 475;
+}
+.related {
+  color: var(--red);
+  text-align: left;
+}
+.choices button {
+  display: grid;
+  grid-template-columns: clamp(40px, 5vw, 62px) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  padding: 0.8rem 8px;
+  border-bottom: 1px solid var(--line);
+  font: 460 1.18rem/1.18 var(--serif);
+}
+.choices .patch {
+  aspect-ratio: 1.45;
+}
+.choices code {
+  display: block;
+  margin-top: 0.32rem;
+  letter-spacing: 0;
+}
+.choices [aria-pressed='true'] {
+  background: #efeadd;
+  border-bottom: 2px solid;
+  font-style: italic;
+}
+.tools {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+}
+.sheet p {
+  line-height: 1.55;
+}
+.fallback {
+  margin-top: 0.75rem;
+}
+.fallback textarea {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5em;
+  margin-top: 0.5rem;
+}
+.about p {
+  margin-bottom: 0.9rem;
+}
+.lede {
+  font: 400 1.38rem var(--serif);
+}
+.sheet select {
+  min-height: 44px;
+  background: transparent;
+  padding: 0 0.6rem;
+  border: 1px solid;
+  margin: 0.5rem;
+  max-width: 100%;
+}
+@media (hover: hover) and (pointer: fine) {
+  .action:hover,
+  .sheet a:hover {
+    color: var(--red);
+    text-decoration: underline;
+  }
+  .close:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .choices button:hover {
+    border-color: currentColor;
+  }
+}
+@media (max-width: 899px) {
+  .specimen {
+    display: block;
+  }
+  .choices {
+    margin-top: 1rem;
+  }
+  .tools {
+    margin-top: 1rem;
+    justify-content: start;
+  }
+  .sheet {
+    padding-bottom: max(28px, env(safe-area-inset-bottom));
+  }
+}
+.sheet :focus-visible {
+  outline-color: var(--ink);
+}
+.sheet {
+  scroll-padding: 12px;
+}
+@media (min-height: 500px) {
+  .sheet {
+    --inset: clamp(18px, 3.3vw, 44px);
+    scroll-padding-top: 5.25rem;
+  }
+  .sheet-head {
+    position: sticky;
+    z-index: 1;
+    top: calc(-1 * var(--inset));
+    background: var(--paper);
+    padding-block: 10px;
+    margin-top: -10px;
+    margin-bottom: 10px;
+  }
+}
