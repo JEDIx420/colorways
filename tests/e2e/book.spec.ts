@@ -121,6 +121,64 @@ test('index combines filters, keeps the selected collection and restores bookmar
   await expect(button(page, 'Previous page')).toBeDisabled()
 })
 
+test('Surprise me leaves a single-result collection and records each discovery', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('?view=index')
+  await page.getByLabel('Search palettes').fill('176')
+  await button(page, /^Open combination 176/).click()
+  await expect(button(page, 'Next page')).toBeDisabled()
+
+  const surprise = button(page, 'Surprise me')
+  const discoveries = [176]
+  for (const key of ['Enter', 'Space']) {
+    await surprise.press(key)
+    await expect(page).toHaveURL((url) => {
+      const id = Number(url.searchParams.get('palette'))
+      return Number.isInteger(id) && id >= 1 && id <= 348 && id !== discoveries.at(-1)
+    })
+    const id = Number(new URL(page.url()).searchParams.get('palette'))
+    discoveries.push(id)
+    await expect(page.getByRole('group', { name: `Position ${id} of 348` })).toBeVisible()
+    await expect(surprise).toBeFocused()
+  }
+  await page.goBack()
+  await palette(page, discoveries[1])
+  await page.goBack()
+  await palette(page, 176)
+  await expect(button(page, 'Next page')).toBeDisabled()
+  await page.goForward()
+  await palette(page, discoveries[1])
+  await expect(button(page, 'Next page')).toBeEnabled()
+})
+
+test('Remix redraws the composition and preserves its source swatches', async ({ page }) => {
+  await page.goto('?palette=344')
+  const art = button(page, /^Look closer/i).locator('svg.art')
+  const swatches = button(page, /^Inspect /)
+  const before = await art.innerHTML()
+  const labels = await swatches.allTextContents()
+  await button(page, 'Remix').click()
+  await expect.poll(() => art.innerHTML()).not.toBe(before)
+  await palette(page, 344)
+  await expect(swatches).toHaveText(labels)
+  const ink = await art.locator('[fill]').evaluateAll((shapes) =>
+    shapes.map((shape) => shape.getAttribute('fill')?.toLowerCase()),
+  )
+  expect(new Set(ink)).toEqual(new Set(['#fdc57e', '#1c4286', '#a36aa5', '#111314']))
+})
+
+test('the opening page fits common laptop, desktop, and phone viewports', async ({ page }) => {
+  for (const [width, height] of [[1440, 900], [1280, 720], [390, 844]]) {
+    await page.setViewportSize({ width, height })
+    await page.goto('./')
+    await expect(button(page, /^Inspect Hermosa Pink/i)).toBeVisible()
+    await checkReflow(page)
+    const scrollHeight = await page.evaluate(() => document.documentElement.scrollHeight)
+    expect(scrollHeight, `${width} × ${height}`).toBeLessThanOrEqual(height)
+    await expect(button(page, 'Next page')).toBeInViewport({ ratio: 1 })
+  }
+})
+
 test('copy failure leaves readable values and downloads contain the original quartet', async ({
   page,
 }) => {

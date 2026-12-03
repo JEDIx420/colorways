@@ -1,0 +1,55 @@
+@property --bend {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+@property --arrival {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 620/360;
+  overflow: hidden;
+  forced-color-adjust: none;
+}
+.art .contour {
+  stroke-width: 0;
+}
+.art [stroke] > .contour {
+  stroke-width: 4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .live {
+    transition: --bend 0.48s cubic-bezier(0.16, 0.7, 0.3, 1);
+    animation: unfold-ink 2.15s cubic-bezier(0.18, 0.6, 0.26, 1);
+  }
+  .live:has(+ .opening) {
+    --arrival: 1.55;
+    animation: none;
+  }
+  .live .contour {
+    --phase: calc(var(--bend, 0) + var(--arrival, 0));
+    transform: rotate(calc(var(--phase) * var(--spin))) translateX(calc(var(--phase) * var(--reach)));
+    transition: stroke-width 0.35s;
+  }
+  .look:focus-visible .live {
+    --bend: 0.32;
+  }
+  @keyframes unfold-ink {
+    0% {
+      --arrival: 1.55;
+    }
+    72% {
+      --arrival: -0.13;
+    }
+    100% {
+      --arrival: 0;
+    }
+  }
+}

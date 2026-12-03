@@ -22,7 +22,8 @@ export function About() {
       <p>
         The numbered combinations come from the dictionary. Titles, notes, groups, geometric compositions
         and colour proportions are Colorways interpretations. Today rotates through the collection by
-        local calendar day. Bookmarks stay in this browser.
+        local calendar day. Surprise me picks a different combination from the full book. Remix redraws
+        the same colours. Copy link keeps the composition you chose. Bookmarks stay in this browser.
       </p>
       <h3>Sources &amp; credits</h3>
       <p>

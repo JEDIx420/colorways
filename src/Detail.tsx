@@ -6,6 +6,7 @@ import { Art } from './Art'
 import { Icon } from './Icon'
 
 interface Props {
+  art: number
   palette: Palette
   color: number
   choose: (id: number) => void
@@ -26,12 +27,12 @@ function download(p: Palette, format: 'svg' | 'json') {
   setTimeout(() => URL.revokeObjectURL(url), 10_000)
 }
 
-export function Detail({ palette, color, saved, bookmark, related, choose, warning }: Props) {
+export function Detail({ art, palette, color, saved, bookmark, related, choose, warning }: Props) {
   const selected = palette.colors.find((c) => c.id === color)
   const [result, setResult] = useState({ kind: '', fallback: '' })
   const request = useRef(0)
   const sheet = useRef<HTMLDivElement>(null)
-  const url = new URL(query({ id: palette.id, view: '', color: 0 }), location.href).href
+  const url = new URL(query({ art, id: palette.id, view: '', color: 0 }), location.href).href
 
   useLayoutEffect(() => {
     request.current++
@@ -124,13 +125,13 @@ export function Detail({ palette, color, saved, bookmark, related, choose, warni
               aria-label={'Composition in ' + palette.colors.map(label).join(', ')}
               className="specimen-art"
             >
-              <Art palette={palette} />
+              <Art live palette={palette} variation={art} />
             </div>
           )}
         </div>
         <div className="choices" role="group" aria-label="Choose a view">
           <button aria-pressed={!color} onClick={() => choose(0)}>
-            <Art palette={palette} />
+            <Art palette={palette} variation={art} />
             Composition
           </button>
           {palette.colors.map((c) => (
