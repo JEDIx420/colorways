@@ -44,7 +44,7 @@ interface Preferences {
   warning: string
 }
 
-const key = 'colorways.preferences.v1'
+export const preferencesKey = 'colorways.preferences.v1'
 const damaged = 'Some saved preferences could not be read.'
 const blocked = 'Browser storage is unavailable. Changes will last until reload.'
 
@@ -52,7 +52,7 @@ export function readPrefs(): Preferences {
   const prefs: Preferences = { saved: new Set(), appearance: 'system', warning: '' }
   let raw: string | null
   try {
-    raw = localStorage.getItem(key)
+    raw = localStorage.getItem(preferencesKey)
   } catch {
     return { ...prefs, warning: blocked }
   }
@@ -78,7 +78,7 @@ export function readPrefs(): Preferences {
 
 export function writePrefs(saved: Set<number>, appearance: Appearance): string {
   try {
-    localStorage.setItem(key, JSON.stringify({ saved: [...saved], appearance }))
+    localStorage.setItem(preferencesKey, JSON.stringify({ saved: [...saved], appearance }))
     return ''
   } catch {
     return blocked

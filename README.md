@@ -4,7 +4,9 @@
 
 Explore 348 combinations of 159 named colours from Sanzo Wada’s *A Dictionary of Color Combinations*. Open a composition or swatch to inspect its colours, turn through the book, or choose a collection from the index. Surprise me jumps to a different combination. Remix cycles through 24 kinetic studies of the same colours. [Motions](https://jedix420.github.io/colorways/?palette=179&view=motions) lets you choose one, and Copy link keeps it. Switch the [palette index](https://jedix420.github.io/colorways/?view=index) between Art and Swatches. The artwork and field notes are original Colorways interpretations.
 
-The illustrated cover opens automatically on your first visit in a tab. Tap the cover or press Escape to skip. To see it again, open the book in a fresh tab. Reduced motion goes straight to the requested page.
+The illustrated cover opens automatically on your first visit in a tab. Tap the cover or press Escape to skip. Tap the **colorways.** wordmark to replay the opening and return to the same palette and motion. Reduced motion skips automatic playback and shows a still cover on request.
+
+The header offers **System**, **Light** and **Dark**. System follows your device. Appearance changes apply to the whole book, preserve all palette inks and sync across tabs in the same browser.
 
 Colorways is a static React and TypeScript application built with Vite. The data and fonts are served locally. Bookmarks stay in the current browser. No account, API key or backend is required.
 

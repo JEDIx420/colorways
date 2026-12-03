@@ -3,6 +3,15 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      // Match the saved appearance before the first paint, even on a slow connection.
+      try {
+        const pref = JSON.parse(localStorage.getItem('colorways.preferences.v1'))?.appearance
+        if (pref === 'paper' || pref === 'night')
+          document.querySelector('meta[name="color-scheme"]').content = pref === 'night' ? 'dark' : 'light'
+      } catch {}
+    </script>
     <title>Colorways — The Living Book</title>
     <meta name="description" content="Explore 348 colour combinations from Sanzo Wada’s dictionary through original compositions and field notes.">
     <link rel="icon" href="/mark.svg" type="image/svg+xml">
