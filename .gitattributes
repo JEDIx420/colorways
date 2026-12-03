@@ -1,0 +1,4 @@
+# Keep source snapshots byte-identical on every checkout, including Windows.
+references/data/wada-colors.original.json -text
+references/data/sanzo-wada-palettes.json -text
+references/data/LICENSE-MIT.txt -text

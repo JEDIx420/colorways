@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "recorded_on": "2026-12-03",
+  "title": "Colorways — Sanzo Wada palette reference provenance",
+  "upstream": {
+    "repository": "https://github.com/mattdesl/dictionary-of-colour-combinations",
+    "colors_path": "colors.json",
+    "colors_url": "https://github.com/mattdesl/dictionary-of-colour-combinations/blob/master/colors.json",
+    "colors_blob_sha": "256dbc53d5e36f9d1c645950fc5c3e3b4ac94299",
+    "license_path": "LICENSE.md",
+    "license_url": "https://github.com/mattdesl/dictionary-of-colour-combinations/blob/master/LICENSE.md",
+    "license_blob_sha": "fa3c78432a59cc2b4b50d03e5f3bd5712045c524",
+    "readme_url": "https://github.com/mattdesl/dictionary-of-colour-combinations/blob/master/README.md",
+    "retrieval": "GitHub plugin fetch_file; UTF-8 content preserved byte-for-byte; returned blob SHA verified locally using the Git blob header.",
+    "identifier_note": "The SHA-1 identifiers above identify individual Git file blobs, not repository commits."
+  },
+  "credits": [
+    {
+      "name": "Sanzo Wada",
+      "contribution": "Original color-combination work"
+    },
+    {
+      "name": "Dain M. Blodorn Kim",
+      "contribution": "Original digitization, as credited by the upstream README"
+    },
+    {
+      "name": "Matt DesLauriers",
+      "contribution": "Corrected digital dataset and conversion work, as described by the upstream README"
+    }
+  ],
+  "book_references": [
+    {
+      "title": "A Dictionary of Color Combinations — publisher volume-one page",
+      "url": "https://en.seigensha.com/books/978-4-86152-247-5/"
+    },
+    {
+      "title": "A Dictionary of Color Combinations Vol. 2 — publisher historical context",
+      "url": "https://en.seigensha.com/books/978-4-86152-772-2/"
+    }
+  ],
+  "files": {
+    "wada-colors.original.json": {
+      "size_bytes": 60245,
+      "sha256": "555f11c32eb8133078fd470dd7d5320533aaa8b636f12fa06a8dd3d0ee2703b4",
+      "upstream_git_blob_sha": "256dbc53d5e36f9d1c645950fc5c3e3b4ac94299"
+    },
+    "sanzo-wada-palettes.json": {
+      "size_bytes": 140257,
+      "sha256": "7d28e3bd86764b9bfa2db2694d6fee563eb5fe813334aa4f9ebf95818107da2e"
+    },
+    "LICENSE-MIT.txt": {
+      "size_bytes": 1083,
+      "sha256": "4609449ccba0183743521db542c67a16e112e7f0043ee2d6ed2040c339e5dd72",
+      "upstream_git_blob_sha": "fa3c78432a59cc2b4b50d03e5f3bd5712045c524"
+    }
+  },
+  "collection": {
+    "color_count": 159,
+    "palette_count": 348,
+    "palette_size_counts": {
+      "2": 120,
+      "3": 120,
+      "4": 108
+    }
+  },
+  "normalized_transformation": {
+    "file": "sanzo-wada-palettes.json",
+    "preservation": "Unchanged copy of the normalized JSON previously supplied for this project.",
+    "source_fields_preserved": [
+      "name",
+      "hex",
+      "swatch"
+    ],
+    "source_membership_mapping": "colors[].palette_ids equals original combinations without reordering.",
+    "rgb": "Decoded from HEX in the normalized dataset; validated against the supplied upstream RGB values.",
+    "color_ids": "One-based position in the upstream color array; these are application identifiers, not verified printed page numbers.",
+    "palette_records": "Derived by grouping source colors under their numbered combination memberships; color_ids, hex, and names share upstream color-array order.",
+    "omitted_source_fields": [
+      "cmyk",
+      "lab"
+    ],
+    "additional_fields": [
+      "metadata",
+      "colors[].id",
+      "palettes"
+    ]
+  },
+  "known_source_anomalies": [
+    {
+      "color_id": 131,
+      "name": "Dull Violet Black",
+      "field": "cmyk[1]",
+      "channel": "magenta",
+      "value": 106,
+      "original_cmyk": [
+        95,
+        106,
+        38,
+        50
+      ],
+      "hex": "#1e0e3f",
+      "rgb": [
+        30,
+        14,
+        63
+      ],
+      "handling": "Preserved exactly. Do not silently clamp the value or recalculate browser RGB from this CMYK record."
+    }
+  ],
+  "limitations": [
+    "HEX/RGB are digitized screen approximations rendered as supplied sRGB values; they are not calibrated measurements or guarantees of a match to printed swatches.",
+    "Palette color order follows the upstream color list; printed plate order, proportions, and page layout are not encoded or independently verified.",
+    "Original source spellings and capitalization are preserved. UI display labels, if added, must remain separate.",
+    "Source CMYK and Lab values are retained without independent colorimetric validation; the known out-of-range CMYK component is explicitly recorded.",
+    "Colorways mood names, chapter titles, narrative, and scene compositions are original editorial interpretations, not historical titles or attributed quotations."
+  ],
+  "license": {
+    "identifier": "MIT",
+    "notice_file": "LICENSE-MIT.txt",
+    "copyright_notice": "Copyright (c) 2020 Matt DesLauriers",
+    "scope": "The upstream digital repository supplies this MIT notice. This record does not extend that license to commercial book scans, publisher artwork, cover designs, or photographs.",
+    "package_contents": "Structured data, provenance, and source links; no scanned book or publisher artwork."
+  },
+  "validation": {
+    "script": "scripts/validate_palette_data.py",
+    "command": "python3 scripts/validate_palette_data.py",
+    "inputs": [
+      "references/data/wada-colors.original.json",
+      "references/data/sanzo-wada-palettes.json",
+      "references/data/LICENSE-MIT.txt",
+      "references/data/provenance.json"
+    ],
+    "dependencies": "Python standard library only",
+    "side_effects": "Read-only; no network requests or file writes."
+  }
+}

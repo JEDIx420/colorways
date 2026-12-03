@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Colorways — The Living Book. Approved visual and interaction reference inspired by Sanzo Wada's A Dictionary of Color Combinations.">
+  <title>Colorways — The Living Book · Design reference</title>
+  <style>
+    :root { color-scheme: light dark; }
+    html { background: light-dark(#e8e3d8, #14212b); }
+    body { margin: 0; }
+    main { width: 100%; max-width: 1024px; margin-inline: auto; }
+    #cw-book button { cursor: pointer; }
+    #cw-book button:disabled { cursor: default; }
+  </style>
+  <style>
+    #cw-book { --bk-ground: light-dark(#e8e3d8,#14212b); --bk-paper: light-dark(#f9f6ee,#e5ded0); --bk-ink: #172e3b; --bk-soft: #58646a; --bk-line: #c9c7ba; --bk-header: light-dark(#193545,#e4e0d6); --bk-pink:#f9c1ce; --bk-peach:#fdd4bd; --bk-blue:#78cdd0; color:var(--bk-header); background:var(--bk-ground); min-height:690px; padding:24px 30px 20px; box-sizing:border-box; font-family:Arial,Helvetica,sans-serif; position:relative; overflow:hidden; }
+    #cw-book *, #cw-book *::before, #cw-book *::after { box-sizing:border-box; }
+    #cw-book h1, #cw-book h2, #cw-book p, #cw-book figure { margin:0; }
+    #cw-book button { font:inherit; color:inherit; }
+    #cw-book .bk-masthead { display:flex; justify-content:space-between; align-items:flex-start; gap:20px; padding-right:80px; }
+    #cw-book .bk-wordmark { font-family:Georgia,'Times New Roman',serif; font-size:30px; letter-spacing:-1.5px; line-height:1; }
+    #cw-book .bk-wordmark i { font-style:normal; color:light-dark(#a84b43,#f9c1ce); }
+    #cw-book .bk-mastnote { font-size:11px; line-height:1.5; text-align:right; text-transform:uppercase; letter-spacing:1.2px; }
+    #cw-book .bk-series { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:25px 4px 18px; font-size:11px; letter-spacing:1.1px; text-transform:uppercase; }
+    #cw-book .bk-series .bk-series-rule { height:1px; flex:1; background:currentColor; opacity:.28; }
+    #cw-book .bk-book { color:var(--bk-ink); display:grid; grid-template-columns:42% 58%; position:relative; background:var(--bk-paper); border-radius:3px 6px 6px 3px; box-shadow:0 4px 0 #c4b9a4,0 7px 0 #e1d9c8,0 9px 0 #bdb5a2,0 16px 26px #071d2720; min-height:454px; isolation:isolate; }
+    #cw-book .bk-book::after { content:""; position:absolute; z-index:3; pointer-events:none; left:42%; top:0; bottom:0; width:26px; transform:translateX(-50%); background:linear-gradient(90deg,transparent,#57493612 26%,#55463424 46%,#ffffff35 54%,#5f514415 66%,transparent); }
+    #cw-book .bk-left { padding:30px 28px 20px 32px; display:flex; flex-direction:column; position:relative; }
+    #cw-book .bk-eyebrow { font:11px/1.4 Arial,Helvetica,sans-serif; letter-spacing:1.5px; text-transform:uppercase; display:flex; align-items:center; gap:10px; }
+    #cw-book .bk-num { display:inline-block; font:italic 20px Georgia,'Times New Roman',serif; letter-spacing:-.5px; }
+    #cw-book .bk-title { font-family:Georgia,'Times New Roman',serif; font-weight:400; font-size:clamp(31px,4.5vw,48px); line-height:1.04; letter-spacing:-1.9px; margin-top:31px; max-width:270px; min-height:150px; }
+    #cw-book .bk-title em { font-weight:400; }
+    #cw-book .bk-note-label { color:var(--bk-soft); font-size:11px; letter-spacing:1.5px; text-transform:uppercase; margin:23px 0 7px; }
+    #cw-book .bk-note { font-family:Georgia,'Times New Roman',serif; font-size:15px; line-height:1.5; max-width:245px; }
+    #cw-book .bk-folio { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:auto; padding-top:22px; color:var(--bk-soft); font-size:11px; letter-spacing:.5px; }
+    #cw-book .bk-vertical { position:absolute; right:12px; top:39px; height:95px; width:1px; background:var(--bk-line); }
+    #cw-book .bk-right { position:relative; padding:28px 28px 19px 30px; display:flex; flex-direction:column; gap:16px; }
+    #cw-book .bk-runninghead { display:flex; justify-content:space-between; gap:12px; align-items:center; font-size:11px; letter-spacing:1.4px; text-transform:uppercase; color:var(--bk-soft); }
+    #cw-book .bk-art { height:249px; position:relative; overflow:hidden; background:var(--bk-peach); isolation:isolate; transition:background .5s ease; }
+    #cw-book .bk-art::after { content:""; position:absolute; inset:0; background-image:radial-gradient(#172e3b35 .45px,transparent .65px); background-size:3px 3px; opacity:.11; pointer-events:none; }
+    #cw-book .bk-sun { width:53%; aspect-ratio:1; border-radius:50%; position:absolute; left:12%; top:12%; background:var(--bk-pink); transition:background .5s ease,transform .65s cubic-bezier(.2,.7,.3,1); }
+    #cw-book .bk-water { position:absolute; left:0; right:0; height:40%; bottom:0; background:var(--bk-blue); transition:background .5s ease,transform .65s cubic-bezier(.2,.7,.3,1); }
+    #cw-book .bk-arch { position:absolute; right:9%; top:17%; width:27%; height:81%; background:var(--bk-blue); border-radius:100px 100px 0 0; transition:background .5s ease,transform .65s cubic-bezier(.2,.7,.3,1); }
+    #cw-book .bk-window { position:absolute; left:18%; top:30%; width:64%; height:85%; background:var(--bk-peach); border-radius:100px 100px 0 0; transition:background .5s ease; }
+    #cw-book .bk-post { position:absolute; left:5%; bottom:0; width:18%; height:28%; background:var(--bk-pink); transition:background .5s ease,transform .65s cubic-bezier(.2,.7,.3,1); }
+    #cw-book .bk-art[data-composition="1"] .bk-sun { transform:translate(32%,9%) scale(.78); }
+    #cw-book .bk-art[data-composition="1"] .bk-water { transform:translateY(35%); }
+    #cw-book .bk-art[data-composition="1"] .bk-arch { transform:translateX(-145%) scaleX(1.2); }
+    #cw-book .bk-art[data-composition="1"] .bk-post { transform:translateX(260%) scaleX(1.5); }
+    #cw-book .bk-art[data-composition="2"] .bk-sun { transform:translate(10%,-3%) scale(1.25); }
+    #cw-book .bk-art[data-composition="2"] .bk-water { transform:translateY(55%); }
+    #cw-book .bk-art[data-composition="2"] .bk-arch { transform:translate(4%,27%); }
+    #cw-book .bk-art[data-composition="2"] .bk-post { transform:scaleY(1.8); }
+    #cw-book .bk-art[data-composition="3"] .bk-sun { transform:translate(26%,20%) scale(.8); }
+    #cw-book .bk-art[data-composition="3"] .bk-water { transform:translateY(20%); }
+    #cw-book .bk-art[data-composition="3"] .bk-arch { transform:translateX(-230%) scaleX(.8); }
+    #cw-book .bk-art[data-composition="3"] .bk-post { transform:translateX(290%) scaleY(2.2); }
+    #cw-book .bk-swatches { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+    #cw-book .bk-swatch { min-width:0; }
+    #cw-book .bk-swatch-color { height:8px; margin-bottom:8px; background:var(--swatch); }
+    #cw-book .bk-swatch-name { display:block; font-family:Georgia,'Times New Roman',serif; font-size:12px; line-height:1.25; min-height:30px; }
+    #cw-book .bk-swatch-hex { display:block; font:11px/1.2 monospace; color:var(--bk-soft); margin-top:4px; text-transform:uppercase; }
+    #cw-book .bk-art-foot { display:flex; justify-content:space-between; align-items:center; color:var(--bk-soft); font-size:11px; letter-spacing:.5px; margin-top:auto; }
+    #cw-book .bk-right::after { content:""; position:absolute; right:0; bottom:0; width:24px; height:24px; background:linear-gradient(135deg,#e0d8c5 0 49%,transparent 50%); transform:rotate(180deg); filter:drop-shadow(-2px -2px 1px #3e352713); }
+    #cw-book .bk-controls { display:flex; justify-content:space-between; align-items:center; gap:14px; padding-top:29px; }
+    #cw-book .bk-turn { border:0; border-bottom:1px solid currentColor; background:transparent; padding:10px 0; min-height:42px; display:flex; gap:20px; align-items:center; font-size:12px; }
+    #cw-book .bk-turn:disabled { opacity:.35; }
+    #cw-book .bk-turn-next { margin-left:auto; }
+    #cw-book .bk-progress { display:flex; align-items:center; gap:8px; }
+    #cw-book .bk-progress span { width:5px; height:5px; border-radius:50%; border:1px solid currentColor; }
+    #cw-book .bk-progress span.bk-active { background:currentColor; }
+    #cw-book .bk-bottom { margin-top:12px; display:flex; gap:10px; justify-content:space-between; font-size:11px; line-height:1.4; color:light-dark(#52606a,#b7c2c7); }
+    #cw-book .bk-status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    #cw-book .bk-book.bk-turning { animation:bk-paper-turn .55s ease; }
+    @keyframes bk-paper-turn { 0%{transform:perspective(1800px) rotateY(0)} 40%{transform:perspective(1800px) rotateY(-2deg) translateX(-3px)} 100%{transform:perspective(1800px) rotateY(0)} }
+    @media(max-width:700px) {
+      #cw-book { padding:21px 18px 20px; }
+      #cw-book .bk-masthead { padding-right:60px; }
+      #cw-book .bk-mastnote { display:none; }
+      #cw-book .bk-series { margin-top:24px; font-size:11px; gap:10px; }
+      #cw-book .bk-series .bk-count { display:none; }
+      #cw-book .bk-book { grid-template-columns:1fr 1fr; min-height:440px; }
+      #cw-book .bk-book::after { left:50%; }
+      #cw-book .bk-left { padding:25px 20px; }
+      #cw-book .bk-right { padding:25px 20px; }
+      #cw-book .bk-title { font-size:36px; min-height:150px; }
+      #cw-book .bk-note { font-size:14px; }
+      #cw-book .bk-art { height:240px; }
+      #cw-book .bk-swatch-name { font-size:11px; }
+      #cw-book .bk-swatches { gap:6px; }
+      #cw-book .bk-runninghead { font-size:11px; letter-spacing:.8px; }
+      #cw-book .bk-runninghead span:last-child { display:none; }
+    }
+    @media(max-width:510px) {
+      #cw-book { min-height:930px; padding:21px 16px 17px; }
+      #cw-book .bk-series { margin:22px 1px 15px; }
+      #cw-book .bk-book { grid-template-columns:1fr; }
+      #cw-book .bk-book::after { left:0; top:0; bottom:0; width:15px; transform:none; background:linear-gradient(90deg,#54493018,transparent); }
+      #cw-book .bk-left { padding:25px 25px 17px; }
+      #cw-book .bk-eyebrow { font-size:11px; }
+      #cw-book .bk-title { font-size:42px; line-height:1.03; min-height:0; max-width:270px; margin-top:17px; }
+      #cw-book .bk-note-label { margin-top:16px; }
+      #cw-book .bk-note { max-width:none; font-size:14px; }
+      #cw-book .bk-left .bk-folio { display:none; }
+      #cw-book .bk-vertical { display:none; }
+      #cw-book .bk-right { padding:14px 25px 24px; gap:13px; }
+      #cw-book .bk-runninghead { padding-top:12px; border-top:1px solid var(--bk-line); font-size:11px; }
+      #cw-book .bk-runninghead span:last-child { display:block; }
+      #cw-book .bk-art { height:245px; }
+      #cw-book .bk-swatches { gap:10px; }
+      #cw-book .bk-swatch-name { font-size:12px; }
+      #cw-book .bk-swatch-hex { font-size:11px; }
+      #cw-book .bk-art-foot { font-size:11px; }
+      #cw-book .bk-controls { padding-top:25px; gap:12px; }
+      #cw-book .bk-turn { gap:10px; min-height:44px; font-size:12px; }
+      #cw-book .bk-bottom { margin-top:16px; flex-direction:column; gap:4px; font-size:11px; }
+    }
+    @media(prefers-reduced-motion:reduce) { #cw-book *, #cw-book *::after { animation:none!important; transition:none!important; } }
+  </style>
+</head>
+<body>
+<main>
+<div id="cw-book" aria-label="Colorways, The Living Book design">
+
+  <header class="bk-masthead">
+    <div class="bk-wordmark">colorways<i>.</i></div>
+    <p class="bk-mastnote">A living book<br>of colour relationships</p>
+  </header>
+  <div class="bk-series"><span>Inspired by Sanzo Wada</span><span class="bk-series-rule"></span><span class="bk-count">348 combinations / one colour story at a time</span></div>
+  <div class="bk-book">
+    <section class="bk-left">
+      <div class="bk-eyebrow">Combination <span class="bk-num" data-bk-number>176</span></div>
+      <h2 class="bk-title" data-bk-title>A softer<br>kind of<br><em>morning.</em></h2>
+      <p class="bk-note-label">A Colorways field note</p>
+      <p class="bk-note" data-bk-note>Pink holds the warmth. Blue opens a window. Together, they leave room to breathe.</p>
+      <div class="bk-folio"><span>Studies in colour · Volume I</span><span data-bk-folio>01</span></div>
+      <span class="bk-vertical" aria-hidden="true"></span>
+    </section>
+    <section class="bk-right" aria-label="Palette illustration and color values">
+      <div class="bk-runninghead"><span>The art of looking</span><span data-bk-size>Three colours</span></div>
+      <figure class="bk-art" data-composition="0" role="img" aria-label="Abstract composition in Hermosa Pink, Seashell Pink and Calamine Blue">
+        <div class="bk-sun"></div><div class="bk-water"></div><div class="bk-arch"><div class="bk-window"></div></div><div class="bk-post"></div>
+      </figure>
+      <div class="bk-swatches" data-bk-swatches>
+        <div class="bk-swatch"><div class="bk-swatch-color" style="--swatch:#f9c1ce"></div><span class="bk-swatch-name">Hermosa Pink</span><span class="bk-swatch-hex">#F9C1CE</span></div>
+        <div class="bk-swatch"><div class="bk-swatch-color" style="--swatch:#fdd4bd"></div><span class="bk-swatch-name">Seashell Pink</span><span class="bk-swatch-hex">#FDD4BD</span></div>
+        <div class="bk-swatch"><div class="bk-swatch-color" style="--swatch:#78cdd0"></div><span class="bk-swatch-name">Calamine Blue</span><span class="bk-swatch-hex">#78CDD0</span></div>
+      </div>
+      <div class="bk-art-foot"><span>Colour is a conversation.</span><span data-bk-art-folio>02</span></div>
+    </section>
+  </div>
+  <nav class="bk-controls" aria-label="Turn through selected book spreads">
+    <button class="bk-turn" data-bk-prev type="button" aria-label="Previous selected spread"><span aria-hidden="true">←</span> Previous</button>
+    <div class="bk-progress" aria-label="Selected spread 1 of 4" data-bk-progress><span class="bk-active"></span><span></span><span></span><span></span></div>
+    <button class="bk-turn bk-turn-next" data-bk-next type="button" aria-label="Turn to next selected spread">Turn the page <span aria-hidden="true">→</span></button>
+  </nav>
+  <footer class="bk-bottom"><span>After <i>A Dictionary of Color Combinations</i> by Sanzo Wada</span><span>Original Colorways compositions</span></footer>
+  <span class="bk-status" data-bk-status aria-live="polite"></span>
+  <script>
+    (() => {
+      const root = document.getElementById('cw-book');
+      if (!root) return;
+      const spreads = [
+        {id:176,title:'A softer<br>kind of<br><em>morning.</em>',note:'Pink holds the warmth. Blue opens a window. Together, they leave room to breathe.',names:['Hermosa Pink','Seashell Pink','Calamine Blue'],hex:['#f9c1ce','#fdd4bd','#78cdd0']},
+        {id:227,title:'Where the<br><em>water</em><br>meets pink.',note:'A clear blue gives the page its rhythm. A little pink makes the whole composition feel human.',names:['Hermosa Pink','Light Glaucous Blue','Cerulian Blue'],hex:['#f9c1ce','#a5c8d1','#0093a5']},
+        {id:6,title:'The hour<br>before<br><em>night.</em>',note:'One colour glows. The other gathers it in. Just two colours, and a whole evening appears.',names:['Grenadine Pink','Deep Indigo'],hex:['#f48067','#051230']},
+        {id:344,title:'A little<br><em>theatre</em><br>of colour.',note:'Apricot warmth, violet light, and a deep blue stage. Black gives each colour an edge.',names:['Cinnamon Buff','Deep Lyons Blue','Aconite Violet','Black'],hex:['#fdc57e','#1c4286','#a36aa5','#111314']}
+      ];
+      let current = 0;
+      let turningTimer;
+      const q = selector => root.querySelector(selector);
+      function render(animate) {
+        const s = spreads[current];
+        q('[data-bk-number]').textContent=String(s.id).padStart(3,'0');
+        q('[data-bk-title]').innerHTML=s.title;
+        q('[data-bk-note]').textContent=s.note;
+        q('[data-bk-folio]').textContent=String(current*2+1).padStart(2,'0');
+        q('[data-bk-art-folio]').textContent=String(current*2+2).padStart(2,'0');
+        q('[data-bk-size]').textContent=['','','Two colours','Three colours','Four colours'][s.hex.length];
+        root.style.setProperty('--bk-pink',s.hex[0]);
+        root.style.setProperty('--bk-peach',s.hex[1]);
+        root.style.setProperty('--bk-blue',s.hex.length===2?s.hex[1]:s.hex[2]);
+        q('.bk-post').style.background=s.hex[3]||s.hex[0];
+        const art=q('.bk-art');
+        art.dataset.composition=String(current);
+        art.setAttribute('aria-label','Abstract Colorways composition using '+s.names.join(', ')+', Wada combination '+s.id);
+        const holder=q('[data-bk-swatches]');
+        holder.style.gridTemplateColumns='repeat('+s.hex.length+',minmax(0,1fr))';
+        holder.replaceChildren(...s.hex.map((hex,i)=>{
+          const swatch=document.createElement('div'); swatch.className='bk-swatch';
+          const chip=document.createElement('div'); chip.className='bk-swatch-color';chip.style.setProperty('--swatch',hex);
+          const name=document.createElement('span');name.className='bk-swatch-name';name.textContent=s.names[i];
+          const code=document.createElement('span');code.className='bk-swatch-hex';code.textContent=hex;
+          swatch.append(chip,name,code);return swatch;
+        }));
+        const progress=q('[data-bk-progress]');
+        progress.setAttribute('aria-label','Selected spread '+(current+1)+' of 4');
+        Array.from(progress.children).forEach((node,i)=>node.classList.toggle('bk-active',i===current));
+        if(animate) {
+          const book=q('.bk-book');book.classList.remove('bk-turning');
+          void book.offsetWidth; book.classList.add('bk-turning');
+          clearTimeout(turningTimer);turningTimer=setTimeout(()=>book.classList.remove('bk-turning'),560);
+          q('[data-bk-status]').textContent='Combination '+s.id+'. '+s.names.join(', ')+'. Selected spread '+(current+1)+' of 4.';
+        }
+      }
+      q('[data-bk-prev]').addEventListener('click',()=>{current=(current+spreads.length-1)%spreads.length;render(true);});
+      q('[data-bk-next]').addEventListener('click',()=>{current=(current+1)%spreads.length;render(true);});
+      render(false);
+    })();
+  </script>
+</div>
+
+</main>
+</body>
+</html>

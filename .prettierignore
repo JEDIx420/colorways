@@ -1,0 +1,10 @@
+# Byte-preserved and checksummed reference material.
+references/data/*.json
+references/data/LICENSE-MIT.txt
+# Preserve the approved study; implement the production app separately.
+references/living-book/index.html
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
