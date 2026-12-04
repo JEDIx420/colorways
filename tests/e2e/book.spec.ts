@@ -325,15 +325,23 @@ test.describe('touch and reflow', () => {
     await expect(page.getByRole('dialog')).toBeHidden()
     await page.setViewportSize({ width: 320, height: 568 })
     const next = button(page, 'Next page')
-    await button(page, 'Previous page').focus()
-    await page.keyboard.press('Tab')
-    if (
-      browserName === 'webkit' &&
-      process.platform === 'darwin' &&
-      (await page.evaluate(() => document.activeElement === document.body))
-    ) {
-      await button(page, 'Previous page').focus()
-      await page.keyboard.press('Alt+Tab')
+    // Safari on macOS can require Option+Tab to include all controls.
+    const slider = page.getByRole('slider', { name: 'Page position' })
+    for (const [from, to] of [
+      [button(page, 'Previous page'), slider],
+      [slider, next],
+    ]) {
+      await from.focus()
+      await page.keyboard.press('Tab')
+      if (
+        browserName === 'webkit' &&
+        process.platform === 'darwin' &&
+        !(await to.evaluate((el) => el === document.activeElement))
+      ) {
+        await from.focus()
+        await page.keyboard.press('Alt+Tab')
+      }
+      await expect(to).toBeFocused()
     }
     await expect(next).toBeFocused()
     await page.keyboard.press('Enter')

@@ -6,6 +6,8 @@ Explore 348 combinations of 159 named colours from Sanzo Wada’s *A Dictionary 
 
 The illustrated cover opens automatically on your first visit in a tab. Tap the cover or press Escape to skip. Tap the **colorways.** wordmark to replay the opening and return to the same palette and motion. Reduced motion skips automatic playback and shows a still cover on request.
 
+Drag, tap or scroll horizontally on the ruler between the arrows to move through the current collection. The keyboard arrow keys move a page at a time. Home and End jump to the first and last pages.
+
 The header offers **System**, **Light** and **Dark**. System follows your device. Appearance changes apply to the whole book, preserve all palette inks and sync across tabs in the same browser.
 
 Colorways is a static React and TypeScript application built with Vite. The data and fonts are served locally. Bookmarks stay in the current browser. No account, API key or backend is required.

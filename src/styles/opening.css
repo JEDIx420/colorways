@@ -3,7 +3,7 @@
   inset: 0;
   overflow: hidden;
   border-radius: inherit;
-  z-index: 3;
+  z-index: 4;
 }
 @container (min-width:49.01rem) {
   .opening + header .ribbon {
