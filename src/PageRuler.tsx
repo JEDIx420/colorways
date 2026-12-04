@@ -1,18 +1,23 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { number, type Palette } from './data'
+import type { Route } from './lib/state'
 import './styles/ruler.css'
 
 interface Props {
   list: readonly Palette[]
   position: number
+  route: Route | null
   jump: (index: number) => void
 }
 
-export function PageRuler({ list, position, jump }: Props) {
+export function PageRuler({ list, position, route, jump }: Props) {
   const input = useRef<HTMLInputElement>(null)
   const [preview, setPreview] = useState<number>()
   const dragging = useRef(false)
   const page = Math.min(preview ?? position + 1, list.length)
+  // Theme updates can recreate the list and callback while the reader is dragging.
+  const ids = useMemo(() => list.map((palette) => palette.id).join(','), [list])
+  const turn = useEffectEvent(jump)
 
   useLayoutEffect(() => {
     const slider = input.current!
@@ -36,7 +41,7 @@ export function PageRuler({ list, position, jump }: Props) {
       dragging.current = false
       cancelled = false
       reset()
-      if (valid && next !== position) jump(next)
+      if (valid && next !== position) turn(next)
     }
 
     reset()
@@ -114,7 +119,7 @@ export function PageRuler({ list, position, jump }: Props) {
       events.abort()
       clearTimeout(timer)
     }
-  }, [list, position, jump])
+  }, [ids, list.length, position, route])
 
   return (
     <div className="position" role="group" aria-label={`Position ${page} of ${list.length}`}>

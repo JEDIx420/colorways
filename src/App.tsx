@@ -322,6 +322,7 @@ export function App() {
               <PageRuler
                 list={list}
                 position={position}
+                route={opening ? null : page}
                 jump={(n) => select(list[n].id, collection, n > position ? 1 : -1)}
               />
               <button

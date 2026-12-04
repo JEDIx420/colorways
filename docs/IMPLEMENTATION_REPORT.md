@@ -12,10 +12,10 @@ The ruler between Previous and Next now takes horizontal trackpad scrolling, Shi
 
 ### Verification
 
-- Source validation, strict TypeScript, production build, 12 unit tests and 94 Playwright checks passed. The tests cover keyboard navigation, selected states, focus, dismissal, touch targets, dark-mode axe, gesture previews, history and filtered navigation.
+- Source validation, strict TypeScript, production build, 12 unit tests and 94 Playwright checks passed. The tests cover keyboard navigation, selected states, focus, dismissal, touch targets, dark-mode axe, gesture previews during cross-tab theme updates, history and filtered navigation.
 - Tested both themes using native taps and drags in Safari on an iPhone 16e simulator running iOS 18.5. The final, slightly wider ruler and floating preview were checked in WebKit and Chromium browser automation. The header controls measured at least 44×44 CSS pixels. In short viewports with Safari’s bars visible, scrolling reveals the remaining swatches.
 - Chromium Pixel 5, 10 and 10 Pro XL profiles passed portrait and landscape checks for both themes, rotation, horizontal drags and vertical scroll. The final drag preview showed all four destination colours and committed once, even with the native change event suppressed. Verified the coffee link destination and tap target without opening the external site. No Android OS emulator, physical phones or screen-reader speech were tested.
-- Modern Web Guidance CLI 1.0.3 on Node 22 supplied the `menu`, `viewport-aware-dropdowns`, `form-factor-adaptation` and `slider` guides. The menu uses radio items and explicit focus management. The tick marks style a native range input. A local Chrome trace measured LCP 408 ms and CLS 0.00387 at 4× CPU slowdown. JS and CSS are 103.51 kB and 9.39 kB gzip.
+- Modern Web Guidance CLI 1.0.3 on Node 22 supplied the `menu`, `viewport-aware-dropdowns`, `form-factor-adaptation` and `slider` guides. The menu uses radio items and explicit focus management. The tick marks style a native range input. A local Chrome trace measured LCP 408 ms and CLS 0.00387 at 4× CPU slowdown. JS and CSS are 103.55 kB and 9.39 kB gzip.
 
 ## Logo replay and appearance · 4 December 2026
 

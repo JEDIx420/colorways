@@ -44,6 +44,14 @@ test('dragging previews the count and commits the destination on release', async
   await expect(page.getByRole('group', { name: 'Position 348 of 348' })).toBeVisible()
   await expect(page.locator('.ruler-preview')).toHaveText('348')
   await expect(page.locator('.ruler-inks span')).toHaveCount(4)
+  // Simulate a preference change delivered from another tab mid-gesture.
+  await page.evaluate(() => {
+    const key = 'colorways.preferences.v1'
+    localStorage.setItem(key, JSON.stringify({ saved: [], appearance: 'night' }))
+    window.dispatchEvent(new StorageEvent('storage', { key }))
+  })
+  await expect(page.getByRole('button', { name: 'Appearance, Dark' })).toBeVisible()
+  await expect(page.locator('.ruler-preview')).toHaveText('348')
   await spread(page, 1)
   await page.mouse.up()
   await spread(page, 348)
