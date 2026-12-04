@@ -8,6 +8,7 @@ import { About } from './About'
 import { Detail } from './Detail'
 import { Index } from './Index'
 import { Icon, Arrow } from './Icon'
+import { PageRuler } from './PageRuler'
 import { Modal } from './Modal'
 import { emptyFilters, filterPalettes, getPalette, number, palettes, today, type Filters } from './data'
 import {
@@ -67,7 +68,6 @@ export function App() {
   const collection = valid ? page.collection : emptyFilters
   const list = valid ? matched : palettes
   const position = list.indexOf(palette)
-  const progress = list.length < 2 ? 50 : (position / (list.length - 1)) * 100
 
   useEffect(() => {
     function restore() {
@@ -85,7 +85,7 @@ export function App() {
   // With enlarged type the page controls may sit below the fold.
   useLayoutEffect(() => {
     const control = document.activeElement
-    if (!control?.matches('.foot button:focus-visible')) return
+    if (!control?.matches('.foot :focus-visible')) return
     const { top, bottom } = control.getBoundingClientRect()
     if (top < 0 || bottom > innerHeight) control.scrollIntoView({ block: 'nearest' })
   }, [id])
@@ -208,7 +208,7 @@ export function App() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Buy me a coffee <Icon name="out" />
+                <Icon name="coffee" /> Buy me a coffee
               </a>
             </div>
             <button
@@ -249,7 +249,7 @@ export function App() {
               <Icon name="about" />
               <span className="extra">About</span>
             </button>
-            <AppearancePicker appearance={appearance} change={theme} />
+            <AppearancePicker palette={palette} appearance={appearance} change={theme} />
           </nav>
         </header>
         {unknown && <p className="warning">Unknown combination. Opened 176 instead.</p>}
@@ -319,18 +319,12 @@ export function App() {
                 <Arrow />
                 <span>Previous</span>
               </button>
-              <div
-                className="position"
-                aria-label={`Position ${position + 1} of ${list.length}`}
-                role="group"
-              >
-                <span className="ruler" aria-hidden="true">
-                  <i style={{ left: progress + '%' }} />
-                </span>
-                {position + 1}
-                <span>/</span>
-                {list.length}
-              </div>
+              <PageRuler
+                list={list}
+                position={position}
+                route={opening ? null : page}
+                jump={(n) => select(list[n].id, collection, n > position ? 1 : -1)}
+              />
               <button
                 className="next"
                 aria-label="Next page"

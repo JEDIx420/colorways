@@ -28,8 +28,9 @@ export function About() {
         browser.
       </p>
       <p>
-        Tap the Colorways logo to replay the cover and return to your place. Choose Light or Dark in
-        the header, or leave it on System to follow your device. The palette colours stay the same.
+        Drag the ruler between the arrows, or scroll across it, to move through the book. Tap the
+        Colorways logo to replay the cover and return to your place. Choose Light or Dark in the header,
+        or leave it on System to follow your device. The palette colours stay the same.
       </p>
       <h3>Sources &amp; credits</h3>
       <p>
@@ -46,7 +47,12 @@ export function About() {
         <a href="fonts/inter-OFL.txt">Inter</a>, under the SIL Open Font License.
       </p>
       <p>
-        <a className="creator-support" href="https://buymeacoffee.com/jayanand" target="_blank" rel="noopener noreferrer">
+        <a
+          className="creator-support"
+          href="https://buymeacoffee.com/jayanand"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           Buy me a coffee <span aria-hidden="true">↗</span>
         </a>
       </p>
