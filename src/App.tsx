@@ -204,11 +204,11 @@ export function App() {
               </button>
               <a
                 className="creator-support"
-                href="https://buymeacoffee.com/jayanand"
+                href="https://buymeachai.in/jayanand.jayakumar"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Icon name="coffee" /> Buy me a coffee
+                <Icon name="coffee" /> Buy Me a chai
               </a>
             </div>
             <button

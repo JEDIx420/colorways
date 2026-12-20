@@ -49,11 +49,11 @@ export function About() {
       <p>
         <a
           className="creator-support"
-          href="https://buymeacoffee.com/jayanand"
+          href="https://buymeachai.in/jayanand.jayakumar"
           target="_blank"
           rel="noopener noreferrer"
         >
-          Buy me a coffee <span aria-hidden="true">↗</span>
+          Buy Me a chai <span aria-hidden="true">↗</span>
         </a>
       </p>
     </article>

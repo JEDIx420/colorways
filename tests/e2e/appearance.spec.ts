@@ -114,7 +114,7 @@ test('the appearance menu separates keyboard navigation from choosing an option'
 test.describe('phone appearance control', () => {
   test.use({ hasTouch: true, viewport: { width: 320, height: 568 } })
 
-  test('the logo, coffee link and appearance menu remain usable at 320px', async ({ page }) => {
+  test('the logo, chai link and appearance menu remain usable at 320px', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
     await page.goto('./')
     const trigger = appearance(page)
@@ -122,7 +122,7 @@ test.describe('phone appearance control', () => {
     await page.evaluate(() => document.fonts.ready)
     for (const target of [
       page.getByRole('button', { name: 'colorways. Replay opening' }),
-      page.getByRole('link', { name: 'Buy me a coffee' }),
+      page.getByRole('link', { name: 'Buy Me a chai' }),
       trigger,
     ]) {
       await expect(target).toBeInViewport({ ratio: 1 })
